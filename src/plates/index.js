@@ -57,6 +57,8 @@ import day20Data from '../../days/day20-hexagons/output/plate.json';
 import { renderDay20, CHART_TITLE as D20_CHART_TITLE, CHART_NOTE as D20_CHART_NOTE, INSET_TITLE as D20_INSET, insetNote as d20InsetNote, jobsText as d20Jobs } from './day20.js';
 import day21Data from '../../days/day21-osm/output/plate.json';
 import { renderDay21, CHART_TITLE as D21_CHART_TITLE, CHART_NOTE as D21_CHART_NOTE, INSET_TITLE as D21_INSET, insetNote as d21InsetNote, longDate as d21Date } from './day21.js';
+import day24Data from '../../days/day24-network/output/plate.json';
+import { renderDay24, stationsOf as d24StationsOf, CHART_TITLE as D24_CHART_TITLE, CHART_NOTE as D24_CHART_NOTE, INSET_TITLE as D24_INSET, INSET_NOTE as D24_INSET_NOTE, longDate as d24Date } from './day24.js';
 import { renderDay07, CHART_NOTE as D7_CHART_NOTE, chartTitle as d7ChartTitle, insetTitle as d7InsetTitle, clock as d7Clock, dayLong as d7Day, hundreds as d7Hundreds, sortOutages as d7Sort } from './day07.js';
 
 const csv = (rows) =>
@@ -772,6 +774,54 @@ const d21Story = {
 };
 d21Story.sections = [['Background', d21Story.background], ['Findings', d21Story.findings, true], ['Fill the gap', d21Story.edit], ['What the map cannot see', d21Story.limits]];
 
+// Every number below is computed from the plotted data (days/day24-network/output/plate.json); the ASAP
+// dates are Plate VIII's (days/day08-utopia/output/plate.json, from CTA's ASAP Strategic Plan).
+const d24 = day24Data.summary;
+const d24St = d24StationsOf(day24Data);
+const d24ById = new Map(d24St.map((t) => [t.id, t]));
+const d24Non = d24St.filter((t) => t.inCity && !t.ada).sort((a, b) => b.meanExtra - a.meanExtra);
+const d24Top = d24Non.slice(0, 15);
+const d24Blue = d24Top.filter((t) => t.lines.includes('Blue')).length;
+const d24Worst = d24Non[0];
+const d24WorstRoll = day24Data.rolls.find((r) => r.id === d24Worst.id);
+// two Blue Line stations are both called Western: name the branch
+const d24Name = (t) => (/O'Hare Branch/.test(t.name) ? `${t.short} (O’Hare branch)` : /Forest Park Branch/.test(t.name) ? `${t.short} (Forest Park branch)` : t.short);
+const d24Miles = (m) => `${(m / 1609.344).toFixed(1)} miles`;
+const d24Stretch = day24Data.stretches.find((t) => t.city);
+const d24Hubs = [...d24St].sort((a, b) => b.via - a.via).slice(0, 2);
+const d24Transfer = d24St.filter((t) => t.inCity && !t.ada && t.lines.length > 1).map((t) => t.short);
+const d24Sens = day24Data.qa.sensitivity['roll 1.0 m/s'];
+const d24List = (xs) => (xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+const d24Phase = new Map(day08Data.stations.map((t) => [t.id, t]));
+const d24Dated = d24Non.filter((t) => d24Phase.get(t.id)?.year);
+const d24Years = [...new Set(d24Dated.map((t) => d24Phase.get(t.id).year))].sort();
+const d24Undated = d24Non.filter((t) => !d24Phase.get(t.id)?.year);
+const d24Story = {
+  background: [
+    `CTA calls a station accessible when an elevator or ramp leads from the street to every platform. Of the ${d24.stations} ‘L’ stations in the city on CTA’s schedule, ${d24.accessible} are. Trains stop at the other ${d24.nonAccessible} too, but a rider using a wheelchair cannot board, get off or change trains there.`,
+    `This map reads the ‘L’ as a network. Every one-way trip between two of the city’s stations, ${fmt(d24.pairs)} in all, is timed twice on the weekday midday schedule: once with every station open, and once boarding, getting off and changing trains only at accessible stations. A trip that starts or ends at a non-accessible station then begins or ends with a roll on step-free sidewalks to another station, or rolls the whole way.`,
+    'Rings show how much each non-accessible station adds to a trip; dashed lines are the rolls. Hover a station on the map, or its row in the chart, to shade every other station by the extra minutes from it.',
+  ],
+  findings: [
+    day24Data.finding,
+    `The other ${pct(1 - d24.noExtraShare)} start or end with a roll to another station. Half of those take more than ${Math.round(d24.medianExtraIfAny)} extra minutes, and ${pct(d24.tenPlusShare)} of all trips take 10 minutes or more longer.`,
+    `The cost falls on the Blue Line: ${d24Blue} of the ${d24Top.length} stations that add the most are on it. From ${d24Worst.short}, the nearest accessible station is ${d24ById.get(d24WorstRoll.to).short}, ${d24Miles(d24WorstRoll.m)} away on the street, and an average trip to or from ${d24Worst.short} takes ${Math.round(d24Worst.meanExtra)} minutes longer.`,
+    `Between ${d24Name(d24ById.get(d24Stretch.a))} and ${d24Name(d24ById.get(d24Stretch.b))}, ${d24Stretch.line} Line trains pass ${d24Stretch.n} stations in a row with no accessible one (${d24List(d24Stretch.skipped.map((id) => d24Name(d24ById.get(id))))}): ${d24Stretch.mi.toFixed(1)} miles of track.`,
+    `Changing trains sitting down leans on a few stations: ${pct(d24Hubs[0].via)} of trips between two accessible stations change at ${d24Hubs[0].short}, ${pct(d24Hubs[1].via)} at ${d24Hubs[1].short}. Two Loop stations where lines meet, ${d24List(d24Transfer)}, are not accessible, and ${fmt(d24.bothSlower)} trips between two accessible stations take a minute or more longer because their fastest route changes trains or boards at a non-accessible station.`,
+  ],
+  plan: [
+    `CTA’s All Stations Accessibility Program (ASAP) aims to make every rail station accessible by 2038. Its plan gives a date to ${d24Dated.length} of the ${d24Non.length} non-accessible stations on this map: ${d24Years.map((y) => `${d24List(d24Dated.filter((t) => d24Phase.get(t.id).year === y).map((t) => t.short))} by ${y}`).join('; ')}${d24Dated.every((t) => t.lines.includes('Blue')) ? ', all on the Blue Line' : ''}.`,
+    `The other ${d24Undated.length}, including ${d24List(d24Undated.slice(0, 2).map((t) => t.short))}, the costliest after ${d24Worst.short}, have no date or no money yet (Plate VIII).`,
+  ],
+  limits: [
+    'Station to station. The way to the first station and from the last is not counted. What a non-accessible station costs here is the roll to another station, not the whole trip from home.',
+    'Model times. The published schedule, the median ride between stations and half the time between trains as the wait; no crowding, no missed connections, and every elevator working (Plate VII shows they are not always).',
+    `One pace. Rolling at ${day24Data.rollMps} meters a second, the series’ walking pace, on OpenStreetMap’s step-free sidewalks and crossings. At 1.0 meter a second, ${pct(d24Sens.tenPlusShare)} of trips would take 10 minutes or more longer, not ${pct(d24.tenPlusShare)}.`,
+    'City trips only. Stations outside the city are on the track but not counted as the start or end of a trip. State/Lake is not in the schedule used, and O’Hare has no street link here, so it is reached only by train.',
+  ],
+};
+d24Story.sections = [['Background', d24Story.background], ['Findings', d24Story.findings, true], ['The plan', d24Story.plan], ['What the map cannot see', d24Story.limits]];
+
 export const plates = {
   1: {
     file: 'day01-the-doors',
@@ -1380,6 +1430,34 @@ export const plates = {
       csv([
         ['x_miles_east', 'y_miles_north', 'curb_ends_with_height'],
         ...day21Data.cross,
+      ]),
+  },
+  24: {
+    file: 'day24-the-network-sitting-down',
+    render: (o) => renderDay24({ ...day24Data, findings: d24Story.findings.slice(1), boundary: cityBoundary.rings }, o), // the headline is the plate's finding note
+    subtitle: 'Of every trip between two ‘L’ stations, which can a rider using a wheelchair make, and what do the rest cost?',
+    finding: day24Data.finding,
+    story: d24Story,
+    ledger: [
+      ['Schedule', `CTA GTFS, feed of ${d24Date(day24Data.gtfs.feed)}: rail trips on Wednesday ${d24Date(day24Data.gtfs.day)} leaving their first stop between 10 a.m. and 3 p.m. Ride: the median time between consecutive stations, by line and direction. Wait: half the time between trains in that direction.`, day24Data.gtfs.url],
+      ['Stations', `The ${d24.stations} ‘L’ stations in the city on that schedule, ${d24.accessible} accessible: Chicago Data Portal, List of ‘L’ Stops (8pix-ypme), with CTA’s flags corrected as on Plate VIII (Racine and Austin). The schedule’s own wheelchair_boarding flags agree at every station.`, [['Stops', day24Data.sources.stops], ['ASAP', day24Data.sources.asap]]],
+      ['Streets', `© OpenStreetMap contributors, under the Open Database License, extract of ${d24Date(day24Data.osm.date)}: the walk network without stairs or ways tagged wheelchair=no, as on Plates III and X. Rolls at ${day24Data.rollMps} m/s, up to ${day24Data.rollCapMi} miles between stations.`, day24Data.osm.url],
+      ['Trips', `Every one-way trip between two city stations, ${fmt(d24.pairs)} in all, timed by shortest path twice: with every station, and boarding, getting off and changing trains only at accessible ones. Extra minutes are the difference; none means under one minute.`],
+      ['Track', 'CTA GTFS rail shapes, cut between consecutive stations as on Plate XIII; the inset measures miles along them.'],
+      ['Grid', 'Each square is one mile, measured from State & Madison, and grid lines carry address numbers. The first mile south of Madison runs to Roosevelt Road (1200 S).'],
+      ['Limits', `City of Chicago, ${cityBoundary.source} · ${cityBoundary.dataset_id} · pulled ${cityBoundary.pulled}`, cityBoundary.url],
+    ],
+    page: {
+      chart: { title: D24_CHART_TITLE, note: D24_CHART_NOTE },
+      inset: { title: D24_INSET, note: D24_INSET_NOTE, frame: false },
+    },
+    csv: () =>
+      csv([
+        ['from_station', 'to_station', 'minutes_any_station', 'extra_minutes_sitting_down'],
+        ...day24Data.order.flatMap((a, i) => day24Data.order.filter((b) => b !== a).map((b) => {
+          const j = day24Data.order.indexOf(b);
+          return [d24ById.get(a).name, d24ById.get(b).name, day24Data.full[i][j], day24Data.extra[i][j]];
+        })),
       ]),
   },
 };
