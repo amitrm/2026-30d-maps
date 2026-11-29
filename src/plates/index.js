@@ -58,6 +58,8 @@ import { renderDay20, CHART_TITLE as D20_CHART_TITLE, CHART_NOTE as D20_CHART_NO
 import day21Data from '../../days/day21-osm/output/plate.json';
 import day22Data from '../../days/day22-projections/output/plate.json';
 import { renderDay22, CHART_TITLE as D22_CHART_TITLE, CHART_NOTE as D22_CHART_NOTE, INSET_TITLE as D22_INSET, INSET_NOTE as D22_INSET_NOTE, longDate as d22Date } from './day22.js';
+import day23Data from '../../days/day23-taste/output/plate.json';
+import { renderDay23, CHART_TITLE as D23_CHART_TITLE, CHART_NOTE as D23_CHART_NOTE, INSET_TITLE as D23_INSET, insetNote as d23InsetNote, areaText as d23Areas, monthYear as d23Month, longDate as d23Date } from './day23.js';
 import { renderDay21, CHART_TITLE as D21_CHART_TITLE, CHART_NOTE as D21_CHART_NOTE, INSET_TITLE as D21_INSET, insetNote as d21InsetNote, longDate as d21Date } from './day21.js';
 import day24Data from '../../days/day24-network/output/plate.json';
 import { renderDay24, stationsOf as d24StationsOf, CHART_TITLE as D24_CHART_TITLE, CHART_NOTE as D24_CHART_NOTE, INSET_TITLE as D24_INSET, INSET_NOTE as D24_INSET_NOTE, longDate as d24Date } from './day24.js';
@@ -140,6 +142,7 @@ const d3Name = (s) => `${s.short} (${s.lines.join('/')})`;
 const hundreds = (n) => fmt(Math.round(n / 100) * 100);
 const thousands = (n) => fmt(Math.round(n / 1000) * 1000);
 const miles1 = (v) => v.toFixed(2).replace(/0$/, '');
+const mi2 = (v) => `${v.toFixed(2)} mile`;
 // ASAP Phase One and Phase Two stations, as listed on CTA's ASAP page
 const D3_PHASES = new Set(['Montrose (Blue)', 'California (Blue)', 'Racine (Blue)', 'State/Lake', 'Irving Park (Blue)', 'Belmont (Blue)', 'Pulaski (Blue)', 'Cicero (Blue)', 'Austin (Blue)', 'Oak Park (Green)', 'Ridgeland (Green)', 'North/Clybourn (Red)']);
 const d3InPhase = (s) => D3_PHASES.has(d3Name(s)) || D3_PHASES.has(s.short);
@@ -802,6 +805,37 @@ const d22Story = {
   ],
 };
 d22Story.sections = [['Background', d22Story.background], ['Findings', d22Story.findings, true], ['How the projection is made', d22Story.method], ['What the map cannot see', d22Story.limits]];
+
+// Every number below is computed from the plotted data (days/day23-taste/output/plate.json).
+const d23 = day23Data.summary;
+const d23q = day23Data.qa;
+const d23In = day23Data.inset;
+const d23Far = (r) => 1 - (r.bands[0] + r.bands[1]) / r.pop;
+const d23Side = (name) => day23Data.sides.find((r) => r.side === name);
+const d23Corner = [...day23Data.sides].sort((a, b) => a.cornerPerFull - b.cornerPerFull);
+const d23Closed = d23In.closed.filter(([, , x, y]) => Math.abs(x - d23In.cx) <= d23In.rx && Math.abs(y - d23In.cy) <= d23In.ry);
+const d23Walmart = d23Closed.find(([n]) => /walmart/i.test(n));
+const d23Story = {
+  background: [
+    'Taste starts with the errand. Before food reaches the table, someone walks to the store and back with the bags. For a Chicagoan who does not drive, the nearest full grocery store sets how far that walk is, and a walk that is easy empty-handed is a different walk carrying a week of groceries.',
+    `USDA lists every store that accepts SNAP benefits, with its type and the dates it was authorized. This map counts a store as a full grocery if USDA types it a supermarket, a super store or a large grocery store; membership warehouse clubs are left out. At the end of ${day23Data.snap.now}, ${d23q.fullOpenNowCity} were open in the city and ${fmt(d23q.fullOpenNow - d23q.fullOpenNowCity)} more nearby.`,
+    `Each of the city’s ${fmt(day23Data.blocks.length)} census blocks with residents goes to the full grocery it reaches first on foot, along OpenStreetMap’s streets and paths. The blocks that go to the same store make that store’s area, and the map shades them by the walk: light near the store, dark where one store’s area meets the next. Hover an area or a store for the people it serves, or a band in the chart to show only those blocks.`,
+  ],
+  findings: [
+    day23Data.finding,
+    `The walk is shortest downtown: in the Loop and the Near North and Near South Sides, half of residents walk ${mi2(d23Side('Central').median)} or less. It is longest at the city’s southern edges. Half of residents walk more than ${mi2(d23Side('Far Southwest Side').median)} on the Far Southwest Side and more than ${mi2(d23Side('Far Southeast Side').median)} on the Far Southeast Side, where ${pct(d23Side('Far Southeast Side').bands[3] / d23Side('Far Southeast Side').pop)} walk more than a mile.`,
+    `The walk weighs most on those who find walking hard. About ${thousands(d23.amb)} Chicagoans have serious difficulty walking. About ${thousands(d23.ambFar)} of them, ${pct(d23.ambFar / d23.amb)}, live more than half a mile from a full grocery.`,
+    `Where full groceries are few, corner stores are not. Within half a mile of home, residents of the ${d23Corner.at(-1).side} have about ${Math.round(d23Corner.at(-1).cornerPerFull)} convenience or combination stores for each full grocery; on the ${d23Corner[0].side}, about ${Math.round(d23Corner[0].cornerPerFull)}.`,
+    `The walk has grown. Since the end of ${day23Data.snap.then}, ${day23Data.closedCity} full groceries in the city closed and ${day23Data.openedCity} opened in new places. About ${thousands(day23Data.change.farther)} Chicagoans now walk more than a quarter mile farther, and about ${thousands(day23Data.change.nearer)} less far. In ${d23Areas(d23In.areas)}${d23Walmart ? `, where the Walmart at ${d23Walmart[1]} closed in ${d23Month(d23Walmart[4])}` : ''}, half of the residents walked ${mi2(d23In.medianThen)} or less in ${day23Data.snap.then}; now ${mi2(d23In.median)}.`,
+  ],
+  limits: [
+    'SNAP stores only. Nearly every supermarket accepts SNAP, but a store that does not is missing here. The store type is USDA’s, from the store’s own application, and a large grocery may be a small supermarket or a big neighborhood market.',
+    `A closing is a gap on the list. A store counts as closed when no full grocery is open within 150 meters of it at the end of ${day23Data.snap.now}. A store that changed owners at the same door is not a closing.`,
+    'A walk, not a trip. Many Chicagoans shop by bus, car or delivery, and many choose a store that is not the nearest. The map measures the walk to the nearest one, the trip a person without a car can always make.',
+    `Up to the end of ${day23Data.snap.now}. USDA’s file ends there; stores that opened or closed since are not on the map. The walk ignores stairs: on a step-free copy of the network, half of Chicagoans walk ${mi2(d23q.medianStepFree)} or less, the same.`,
+  ],
+};
+d23Story.sections = [['Background', d23Story.background], ['Findings', d23Story.findings, true], ['What the map cannot see', d23Story.limits]];
 
 // Every number below is computed from the plotted data (days/day24-network/output/plate.json); the ASAP
 // dates are Plate VIII's (days/day08-utopia/output/plate.json, from CTA's ASAP Strategic Plan).
@@ -1496,6 +1530,33 @@ export const plates = {
       csv([
         ['from_street', 'to_street', 'from_number', 'to_number', 'numbers', 'true_miles', 'numbers_per_mile'],
         ...day22Data.ladder.map((r) => [r.from, r.to, r.a, r.b, r.numbers, r.miles, r.perMile]),
+      ]),
+  },
+  23: {
+    file: 'day23-the-walk-home-with-groceries',
+    render: (o) => renderDay23({ ...day23Data, findings: d23Story.findings.slice(1), boundary: cityBoundary.rings }, o), // the headline is the plate's finding note
+    subtitle: 'How far does each Chicagoan walk to the nearest full grocery store, and back with the bags?',
+    finding: day23Data.finding,
+    story: d23Story,
+    ledger: [
+      ['Stores', `USDA Food and Nutrition Service, Historical SNAP Retailer Locator Data 2005–${day23Data.snap.now}, downloaded ${d23Date(day23Data.snap.pulled)}. Full grocery: a store typed Supermarket, Super Store or Large Grocery Store, authorized on 31 December; ${d23q.clubsLeftOut} warehouse clubs (Costco, Sam’s Club) left out. Indiana stores near the city included.`, [['Data', day23Data.snap.page], ['File', day23Data.snap.url]]],
+      ['Walk', `© OpenStreetMap contributors (ODbL), Geofabrik extract of Illinois, ${d23Date(day23Data.osm.date)}: the walk network of Plate III, the city and a mile around. Each store joins it at its nearest walkway; each block takes the walk from its internal point. The walk is about ${d23q.detour} times the straight line. About ${thousands(d23q.blocksServedOutside)} residents’ nearest full grocery lies outside the city.`, 'https://www.openstreetmap.org/copyright'],
+      ['People', `2020 Census, Redistricting Data (P.L. 94-171): ${fmt(d23.pop)} residents in ${fmt(day23Data.blocks.length)} blocks. Difficulty walking: ACS 2020–2024 5-year, table B18105, by tract, spread over blocks by population (an estimate).`, 'https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html'],
+      ['Areas', `2020 census block shapes, Chicago Data Portal (Boundaries – Census Blocks – 2020), downloaded ${d23Date(day23Data.shapes.pulled)}. A store’s area is the blocks that reach it first. ${fmt(d23q.sparseBlocks)} blocks with under ${fmt(day23Data.shapes.sparse)} residents per square mile (parks, rail yards, industry) are counted but left blank: about ${thousands(d23q.sparsePop)} residents, ${pct(d23q.sparseArea)} of the area.`, day23Data.shapes.url],
+      ['Corner stores', `SNAP Convenience Store and Combination Grocery/Other (pharmacies, dollar and gas-station stores), ${fmt(d23q.cornerOpenNowCity)} in the city, counted within a straight-line half mile of each block against full groceries the same way.`],
+      ['Closed', `A full grocery open at the end of ${day23Data.snap.then} with no full grocery within 150 meters at the end of ${day23Data.snap.now}; opened the other way round. The inset’s window (${d23In.rx * 2} by ${d23In.ry * 2} miles) is the one with the most residents whose walk grew by more than a quarter mile.`],
+      ['Sides', 'Community areas (Chicago Data Portal), grouped into sides as on Plate X (Wikipedia’s unofficial grouping).'],
+      ['Grid', GRID_NOTE],
+      ['Limits', `City of Chicago, ${cityBoundary.source} · ${cityBoundary.dataset_id} · pulled ${cityBoundary.pulled}`, cityBoundary.url],
+    ],
+    page: {
+      chart: { title: D23_CHART_TITLE, note: D23_CHART_NOTE },
+      inset: { title: D23_INSET, note: d23InsetNote(day23Data), frame: false },
+    },
+    csv: () =>
+      csv([
+        ['x_miles_east', 'y_miles_north', 'residents', 'walk_miles', 'nearest_full_grocery'],
+        ...day23Data.blocks.map(([x, y, p, si, w]) => [x, y, p, w, day23Data.stores[si][0]]),
       ]),
   },
   24: {

@@ -782,6 +782,7 @@ const saveName = `DAY${pad(d.day)}-${d.theme.toUpperCase().replace(/[^A-Z0-9]+/g
   .viz :global(svg.hl [data-keys]:not(.on)) { opacity: 0.08; }
   .viz :global(g[data-id]) { transform-box: fill-box; transform-origin: center; transition: transform 0.12s; }
   .viz :global(g[data-id]:not([data-kind]).pick) { transform: scale(1.9); } /* stations grow; routes are only raised */
+  .viz :global(g.terr.pick > path) { fill-opacity: 0.14; } /* a hovered area (Plate XXIII): a 14% ink tint, as walksheds */
   .viz :global(svg.hl [data-hl]:not(.on)) { opacity: 0.3; }
   .viz :global(.hl-label) { display: none; }
   .viz :global(svg.hl .hl-label.on) { display: inline; }
