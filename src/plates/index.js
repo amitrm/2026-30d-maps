@@ -859,11 +859,22 @@ const d24Phase = new Map(day08Data.stations.map((t) => [t.id, t]));
 const d24Dated = d24Non.filter((t) => d24Phase.get(t.id)?.year);
 const d24Years = [...new Set(d24Dated.map((t) => d24Phase.get(t.id).year))].sort();
 const d24Undated = d24Non.filter((t) => !d24Phase.get(t.id)?.year);
+// the inset's trips: each non-accessible station on the Blue Line's O'Hare branch to Clark/Lake
+const d24Trips = day24Data.trips.rows.map((r) => {
+  const leg = (l) => Object.fromEntries(day24Data.trips.cols.map((c, i) => [c, l[i]]));
+  const sit = r.sit.map(leg), roll = sit.find((l) => l.kind === 'roll');
+  return { st: d24ById.get(r.id), tf: leg(r.full.at(-1)).t1, ts: sit.at(-1).t1, roll };
+});
+const d24TripWorst = [...d24Trips].sort((a, b) => b.ts - b.tf - (a.ts - a.tf))[0];
+const d24To = d24ById.get(day24Data.trips.to).short;
+const d24Far = (id) => Math.hypot(d24ById.get(id).x - d24ById.get(day24Data.trips.to).x, d24ById.get(id).y - d24ById.get(day24Data.trips.to).y);
+const d24Away = d24Far(d24TripWorst.roll.b) > d24Far(d24TripWorst.st.id) ? ' away from the Loop' : '';
 const d24Story = {
   background: [
     `CTA calls a station accessible when an elevator or ramp leads from the street to every platform. Of the ${d24.stations} ‘L’ stations in the city on CTA’s schedule, ${d24.accessible} are. Trains stop at the other ${d24.nonAccessible} too, but a rider using a wheelchair cannot board, get off or change trains there.`,
     `This map reads the ‘L’ as a network. Every one-way trip between two of the city’s stations, ${fmt(d24.pairs)} in all, is timed twice on the weekday midday schedule: once with every station open, and once boarding, getting off and changing trains only at accessible stations. A trip that starts or ends at a non-accessible station then begins or ends with a roll on step-free sidewalks to another station, or rolls the whole way.`,
     'Rings show how much each non-accessible station adds to a trip; dashed lines are the rolls. Hover a station on the map, or its row in the chart, to shade every other station by the extra minutes from it.',
+    `The inset follows ${d24Trips.length} trips to ${d24To} minute by minute, one from each non-accessible station on the Blue Line’s O’Hare branch. From ${d24TripWorst.st.short}, the trip sitting down starts with a ${Math.round(d24TripWorst.roll.t1 - d24TripWorst.roll.t0)}-minute roll${d24Away}, to ${d24ById.get(d24TripWorst.roll.b).short}, and reaches ${d24To} after ${Math.round(d24TripWorst.ts)} minutes instead of ${Math.round(d24TripWorst.tf)}.`,
   ],
   findings: [
     day24Data.finding,
@@ -1559,7 +1570,8 @@ export const plates = {
       ['Stations', `The ${d24.stations} ‘L’ stations in the city on that schedule, ${d24.accessible} accessible: Chicago Data Portal, List of ‘L’ Stops (8pix-ypme), with CTA’s flags corrected as on Plate VIII (Racine and Austin). The schedule’s own wheelchair_boarding flags agree at every station.`, [['Stops', day24Data.sources.stops], ['ASAP', day24Data.sources.asap]]],
       ['Streets', `© OpenStreetMap contributors, under the Open Database License, extract of ${d24Date(day24Data.osm.date)}: the walk network without stairs or ways tagged wheelchair=no, as on Plates III and X. Rolls at ${day24Data.rollMps} m/s, up to ${day24Data.rollCapMi} miles between stations.`, day24Data.osm.url],
       ['Trips', `Every one-way trip between two city stations, ${fmt(d24.pairs)} in all, timed by shortest path twice: with every station, and boarding, getting off and changing trains only at accessible ones. Extra minutes are the difference; none means under one minute.`],
-      ['Track', 'CTA GTFS rail shapes, cut between consecutive stations as on Plate XIII; the inset measures miles along them.'],
+      ['Track', 'CTA GTFS rail shapes, cut between consecutive stations as on Plate XIII.'],
+      ['Inset', `The fastest trip to ${d24To} from each of the ${d24Trips.length} non-accessible stations on the Blue Line’s O’Hare branch, read off the same shortest paths, leg by leg (roll, wait, ride). Height is the straight-line distance still to go.`],
       ['Grid', GRID_NOTE],
       ['Limits', `City of Chicago, ${cityBoundary.source} · ${cityBoundary.dataset_id} · pulled ${cityBoundary.pulled}`, cityBoundary.url],
     ],

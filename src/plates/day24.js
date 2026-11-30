@@ -5,7 +5,7 @@ import { gridLines, formatAddress, toMiles } from '../lib/grid.js';
 // variant 'plate': the full 1080 x 1350 plate (export, download).
 // variant 'map': the map alone, with hover hooks, for the day page's left column.
 // variant 'chart': the trip matrix, rows from and columns to, with hover hooks.
-// variant 'inset': every line drawn straight, its stretches without an accessible station marked.
+// variant 'inset': trips to Clark/Lake from the Blue Line's O'Hare branch, minute by minute (a Marey chart).
 // Every one-way trip between two of the city's 'L' stations is timed twice on the weekday midday
 // schedule (notebook): with every station, and boarding, getting off and changing trains only at
 // accessible ones, rolling on step-free streets to another station where needed. The extra minutes
@@ -18,8 +18,8 @@ export const CLASS_TEXT = ['No extra time', 'Under 10 min', '10–20 min', '20 m
 
 export const CHART_TITLE = 'Every trip between two stations';
 export const CHART_NOTE = 'Rows are where a trip starts, columns where it ends: the city’s stations in line order, shaded by the extra minutes sitting down';
-export const INSET_TITLE = 'Inset · The lines, drawn straight';
-export const INSET_NOTE = 'Each line from its outer end, stations at their miles along the track; brackets mark a mile or more with no accessible station';
+export const INSET_TITLE = 'Inset · To the Loop, minute by minute';
+export const INSET_NOTE = 'Trips to Clark/Lake from the non-accessible stations on the Blue Line’s O’Hare branch. Across: minutes since setting off; up: miles still to go. Flat stretches are waits for a train';
 
 const fmt = (v) => Math.round(v).toLocaleString('en-US');
 const pct = (v) => `${Math.round(v * 100)}%`;
@@ -238,13 +238,17 @@ export function renderDay24(data, { mode = 'gray', variant = 'plate' } = {}) {
     } else uy = 2;
     const n = order.length;
     const bs = isChart ? 7.2 : 6.4; // line-box text
-    const labW = Math.max(...Object.keys(LINES).map((L) => textWidth(L.toUpperCase(), bs, { weight: 600, spacing: 0.4 }))) + 6 + 5;
-    const topH = isChart ? 8 : 6;
-    const cell = (cw - labW) / n;
-    const x0 = mx + labW, y0 = uy + topH;
-    // blocks of rows by line
+    // blocks of rows (and columns) by line
     const blocks = [];
     data.orderLine.forEach((L, i) => { if (!blocks.length || blocks.at(-1).L !== L) blocks.push({ L, a: i, b: i + 1 }); else blocks.at(-1).b = i + 1; });
+    // above the columns: each block's line box, turned upright, over a thin strip the block's width
+    // and beside the rows: the same line boxes and strip, so rows and columns read alike
+    const sh = isChart ? 3.5 : 3, tagGap = 2;
+    const tagW = Math.max(...blocks.map((b) => lineBox(0, 0, b.L, bs).w));
+    const labW = Math.max(...Object.keys(LINES).map((L) => lineBox(0, 0, L, bs).w)) + tagGap + sh + 1;
+    const topH = tagW + tagGap + sh + 1;
+    const cell = (cw - labW) / n;
+    const x0 = mx + labW, y0 = uy + topH;
     // cells: runs of one class along a row, one path per class
     const runs = [[], [], [], []];
     for (let i = 0; i < n; i++) {
@@ -259,14 +263,17 @@ export function renderDay24(data, { mode = 'gray', variant = 'plate' } = {}) {
       }
     }
     runs.forEach((r, c) => out.push(`<path d="${r.join('')}" fill="${SHADES[c]}" pointer-events="none"/>`));
-    // paper rules between the lines' blocks, then the line boxes along the left and colored ticks along the top
+    // paper rules between the lines' blocks, then the line boxes along the left and over the top
     for (const b of blocks.slice(1)) {
       out.push(`<line x1="${x0}" x2="${x0 + n * cell}" y1="${(y0 + b.a * cell).toFixed(2)}" y2="${(y0 + b.a * cell).toFixed(2)}" stroke="${C.paper}" stroke-width="1" pointer-events="none"/>`);
       out.push(`<line y1="${y0}" y2="${y0 + n * cell}" x1="${(x0 + b.a * cell).toFixed(2)}" x2="${(x0 + b.a * cell).toFixed(2)}" stroke="${C.paper}" stroke-width="1" pointer-events="none"/>`);
     }
     for (const b of blocks) {
-      out.push(lineBox(x0 - 5, y0 + ((b.a + b.b) / 2) * cell, b.L, bs).s);
-      out.push(`<rect x="${(x0 + b.a * cell + 0.5).toFixed(2)}" y="${y0 - topH + 1}" width="${((b.b - b.a) * cell - 1).toFixed(2)}" height="${topH - 3}" fill="${color ? LINES[b.L] : C.fog}"/>`);
+      out.push(lineBox(x0 - sh - 1 - tagGap, y0 + ((b.a + b.b) / 2) * cell, b.L, bs).s);
+      out.push(`<rect x="${(x0 - sh - 1).toFixed(2)}" y="${(y0 + b.a * cell + 0.5).toFixed(2)}" width="${sh}" height="${((b.b - b.a) * cell - 1).toFixed(2)}" fill="${color ? LINES[b.L] : C.fog}"/>`);
+      out.push(`<rect x="${(x0 + b.a * cell + 0.5).toFixed(2)}" y="${(y0 - sh - 1).toFixed(2)}" width="${((b.b - b.a) * cell - 1).toFixed(2)}" height="${sh}" fill="${color ? LINES[b.L] : C.fog}"/>`);
+      const tb = lineBox(0, 0, b.L, bs);
+      out.push(`<g transform="translate(${(x0 + ((b.a + b.b) / 2) * cell).toFixed(2)} ${(y0 - sh - 1 - tagGap).toFixed(2)}) rotate(-90)">${lineBox(tb.w, 0, b.L, bs).s}</g>`);
     }
     // hover: a row per station, lighting its row and column
     if (hooks) {
@@ -297,101 +304,141 @@ export function renderDay24(data, { mode = 'gray', variant = 'plate' } = {}) {
     }
   }
 
-  // ---------- inset: the lines drawn straight ----------
+  // ---------- inset: trips to the Loop, minute by minute (a Marey chart) ----------
+  // Each non-accessible station on the Blue Line's O'Hare branch to Clark/Lake: across, minutes since setting off;
+  // up, straight-line miles still to go. Gray: every station open. Ink: sitting down, dashed while rolling on the
+  // street, flat while waiting for a train (in color mode the train legs take their line's color).
   const iw = isInset ? 390 : W_COL;
   const ty = uy + 30;
+  const noteLines = wrap(INSET_NOTE, Math.floor(cw / (ns * 0.45)));
   if (isPlate) {
     title(ty, INSET_TITLE.toUpperCase());
-    wrap(INSET_NOTE, Math.floor(cw / (ns * 0.45))).forEach((l, i) => note(ty + (i + 1) * nh + 4, l));
+    noteLines.forEach((l, i) => note(ty + (i + 1) * nh + 4, l));
   }
-  const noteH = isPlate ? wrap(INSET_NOTE, Math.floor(cw / (ns * 0.45))).length * nh : 0;
-  const ix = isInset ? 0 : mx, iy = isInset ? 2 : ty + noteH + 14;
-  const bs = isInset ? 7.2 : 6.4;
-  const labW = Math.max(...Object.keys(LINES).map((L) => textWidth(L.toUpperCase(), bs, { weight: 600, spacing: 0.4 }))) + 6 + 8;
-  const rowH = isInset ? 27 : 21, brH = isInset ? 13 : 10;
-  const maxMi = Math.max(...data.strips.filter((r) => !r.branch).map((r) => r.mi.at(-1)));
-  const sk = (iw - labW - 4) / maxMi;
-  const sx = (m) => ix + labW + m * sk;
-  const sr = isInset ? 2.3 : 1.9;
-  const fs = isInset ? 7.6 : 6.6;
-  let yy = iy + fs + 4;
-  const mainX = new Map(); // station id -> x on its line's main strip (for branches)
-  const stretchOf = new Map(data.stretches.map((t) => [`${t.line}|${t.a}|${t.b}`, t]));
-  for (const r of data.strips) {
-    let pos = r.mi;
-    let y = yy;
-    if (r.branch) {
-      // a branch on a short row under its line, from the station where it joins
-      const join = r.ids.at(-1);
-      const jx = mainX.get(`${r.line}|${join}`);
-      const total = r.mi.at(-1);
-      pos = r.mi.map((v) => (jx - ix - labW) / sk + (total - v));
-      y = yy - rowH + brH;
-      out.push(`<path d="M${jx.toFixed(1)},${(y - brH).toFixed(1)}L${(jx + 4).toFixed(1)},${y.toFixed(1)}" fill="none" stroke="${trackColor(r.line)}" stroke-width="${isInset ? 1.4 : 1.1}"/>`);
-    } else {
-      out.push(lineBox(ix + labW - 8, y, r.line, bs).s);
+  const ix = isInset ? 0 : mx, iy = isInset ? 2 : ty + noteLines.length * nh + 16;
+  const fs = isInset ? 8.6 : 7.4; // station labels
+  const as = isInset ? 7.8 : 6.8; // axes and key
+  const lc = data.trips.cols;
+  const legsOf = (rows) => rows.map((r) => Object.fromEntries(lc.map((c, i) => [c, r[i]])));
+  const dest = byId.get(data.trips.to);
+  const dist = (id) => Math.hypot(byId.get(id).x - dest.x, byId.get(id).y - dest.y);
+  const trips = data.trips.rows.map((r) => {
+    const full = legsOf(r.full), sit = legsOf(r.sit);
+    const tf = full.at(-1).t1, ts = sit.at(-1).t1;
+    return { st: byId.get(r.id), full, sit, tf, ts, extra: ts - tf, d: dist(r.id), roll: sit.find((l) => l.kind === 'roll') };
+  });
+  const worst = [...trips].sort((a, b) => b.extra - a.extra)[0];
+  const allD = trips.flatMap((t) => [...t.full, ...t.sit].flatMap((l) => [dist(l.a), dist(l.b)]));
+  const dMax = Math.ceil(Math.max(...allD));
+  const tMax = Math.ceil(Math.max(...trips.map((t) => t.ts)) / 10) * 10;
+  const nameW = Math.max(...trips.map((t) => textWidth(t.st.short, fs)), textWidth(dest.short, fs, { weight: 600 }));
+  const exW = textWidth('+00', fs, { weight: 600 });
+  const nameX = ix + nameW + 3, exX = nameX + 6 + exW;
+  const px0 = exX + 12, px1 = ix + iw - textWidth('8 mi', as) - 8;
+  const pt = iy + as + 6, ph = isInset ? 132 : 182, base = pt + ph;
+  const TX = (t) => px0 + (t / tMax) * (px1 - px0);
+  const DY = (d) => pt + ((dMax - d) / dMax) * ph;
+  const P = (t, id) => `${TX(t).toFixed(1)},${DY(dist(id)).toFixed(1)}`;
+  const lw = isInset ? 1 : 0.85; // line weight scale
+  const fullColor = SHADES[1];
+  const sitColor = (l) => (color && l.kind === 'ride' ? LINES[l.line] : C.ink);
+  const dashI = `${(2.6 * lw).toFixed(1)} ${(1.7 * lw).toFixed(1)}`;
+  // every station open: one polyline
+  const fullPath = (t) => 'M' + P(0, t.st.id) + t.full.map((l) => 'L' + P(l.t1, l.b)).join('');
+  // sitting down: rolls dashed; waits and rides solid, split where the color changes
+  const sitPaths = (t, w) => {
+    const segs = [];
+    for (const l of t.sit) {
+      const dash = l.kind === 'roll', c = sitColor(l), last = segs.at(-1);
+      if (last && last.dash === dash && last.c === c) last.d += 'L' + P(l.t1, l.b);
+      else segs.push({ dash, c, d: 'M' + P(l.t0, l.a) + 'L' + P(l.t1, l.b) });
     }
-    const xs = pos.map((m) => sx(m));
-    const lo = r.branch ? xs.at(-1) + 4 : xs[0], hi = r.branch ? xs[0] : xs.at(-1);
-    out.push(`<line x1="${lo.toFixed(1)}" x2="${hi.toFixed(1)}" y1="${y}" y2="${y}" stroke="${trackColor(r.line)}" stroke-width="${isInset ? 1.4 : 1.1}"/>`);
-    // stretches of a mile or more with no accessible station: a bracket above, with its miles
-    const acc = r.ids.map((id) => byId.get(id)?.ada);
-    let last = -1, labelEnd = -Infinity;
-    r.ids.forEach((id, j) => {
-      if (!acc[j]) return;
-      if (last >= 0 && j - last > 1) {
-        const t = stretchOf.get(`${r.line}|${r.ids[last]}|${id}`);
-        const m = Math.abs(r.mi[j] - r.mi[last]);
-        if (m >= 1) {
-          const a = Math.min(xs[last], xs[j]) + sr + 0.5, b = Math.max(xs[last], xs[j]) - sr - 0.5, by = y - sr - 3;
-          out.push(`<path d="M${a.toFixed(1)},${(by + 2).toFixed(1)}V${by.toFixed(1)}H${b.toFixed(1)}V${(by + 2).toFixed(1)}" fill="none" stroke="${C.ink}" stroke-width="0.7"/>`);
-          const lab = `${(t?.mi ?? m).toFixed(1)} mi`, lw = textWidth(lab, fs * 0.92), cx = (a + b) / 2;
-          if (cx - lw / 2 > labelEnd + 3) {
-            out.push(text(+cx.toFixed(1), +(by - 2).toFixed(1), lab, { size: fs * 0.92, anchor: 'middle', fill: C.ink, halo: C.paper }));
-            labelEnd = cx + lw / 2;
-          }
-        }
-      }
-      last = j;
-    });
-    r.ids.forEach((id, j) => {
-      const st = byId.get(id);
-      if (!st) return;
-      if (!r.branch) mainX.set(`${r.line}|${id}`, xs[j]);
-      const x = xs[j].toFixed(1);
-      const tone = st.inCity ? C.ink : C.pencil;
-      const m = st.ada
-        ? `<circle cx="${x}" cy="${y}" r="${sr}" fill="${tone}"/>`
-        : `<circle cx="${x}" cy="${y}" r="${(sr * 0.95).toFixed(2)}" fill="${C.paper}" stroke="${tone}" stroke-width="0.8"/>`;
-      if (r.branch && j === r.ids.length - 1) return; // the join is drawn on the main strip
-      out.push(hooks && st.inCity ? hook(st, `<circle cx="${x}" cy="${y}" r="${Math.max(3, sr + 1)}" fill="transparent"/>${m}`) : m);
-    });
-    if (!r.branch) yy += rowH;
-    else yy += brH;
+    return segs.map((s) => `<path d="${s.d}" fill="none" stroke="${s.c}" stroke-width="${(s.dash ? w * 0.95 : w).toFixed(2)}" stroke-linejoin="round" stroke-linecap="${s.dash ? 'butt' : 'round'}"${s.dash ? ` stroke-dasharray="${dashI}"` : ''}/>`).join('');
+  };
+  const ringAt = (t, r, sw) => `<circle cx="${TX(0).toFixed(1)}" cy="${DY(t.d).toFixed(1)}" r="${r}" fill="${C.paper}" stroke="${C.ink}" stroke-width="${sw}"/>`;
+  const boardDots = (t, r) => t.sit.filter((l) => l.kind === 'roll').map((l) => `<circle cx="${TX(l.t1).toFixed(1)}" cy="${DY(dist(l.b)).toFixed(1)}" r="${r}" fill="${C.ink}"/>`).join('');
+  const boardLabel = (t, size, o = {}) => {
+    const l = t.roll;
+    const x = TX(l.t1), y = DY(dist(l.b)), up = dist(l.b) > t.d;
+    return text(+(x + 2).toFixed(1), +(up ? y - 5 : y + size + 3).toFixed(1), byId.get(l.b).short, { size, fill: C.ink, anchor: 'middle', halo: C.paper, ...o });
+  };
+  // grid: every 10 minutes, every 2 miles; Clark/Lake as the baseline
+  const gg = [];
+  for (let t = 0; t <= tMax; t += 10) gg.push(`<line x1="${TX(t)}" x2="${TX(t)}" y1="${pt}" y2="${base}" stroke="${C.grid}" stroke-width="0.6" opacity="0.8"/>`);
+  for (let d = 2; d <= dMax; d += 2) {
+    gg.push(`<line x1="${px0}" x2="${px1}" y1="${DY(d)}" y2="${DY(d)}" stroke="${C.grid}" stroke-width="0.6" opacity="0.8"/>`);
+    gg.push(text(px1 + 4, +(DY(d) + as * 0.35).toFixed(1), d === dMax - (dMax % 2) ? `${d} mi` : String(d), { size: as, fill: C.pencil }));
   }
-  // key and scale
+  out.push(`<g pointer-events="none">${gg.join('')}</g>`);
+  out.push(text(+exX.toFixed(1), +(pt - 1).toFixed(1), 'EXTRA', { size: as * 0.86, fill: C.pencil, anchor: 'end', spacing: 0.5 }));
+  out.push(`<line x1="${px0}" x2="${px1}" y1="${base}" y2="${base}" stroke="${C.ink}" stroke-width="0.9"/>`);
+  out.push(text(+nameX.toFixed(1), +(base + fs * 0.35).toFixed(1), dest.short, { size: fs, weight: 600, anchor: 'end' }));
+  for (let t = 0; t <= tMax; t += 10) {
+    out.push(`<line x1="${TX(t)}" x2="${TX(t)}" y1="${base}" y2="${base + 3}" stroke="${C.ink}" stroke-width="0.7"/>`);
+    out.push(text(+TX(t).toFixed(1), +(base + 4 + as).toFixed(1), t === tMax ? `${t} min` : String(t), { size: as, fill: C.pencil, anchor: 'middle' }));
+  }
+  out.push(text(+((px0 + px1) / 2).toFixed(1), +(base + 8 + 2 * as).toFixed(1), 'Minutes after setting off', { size: as, fill: C.pencil, anchor: 'middle' }));
+  // the trips: every-door lines under, sitting down over, then the marks
+  out.push(`<g pointer-events="none">`);
+  out.push(`<path d="${trips.map(fullPath).join('')}" fill="none" stroke="${fullColor}" stroke-width="${(1.2 * lw).toFixed(2)}" stroke-linejoin="round"/>`);
+  for (const t of trips) out.push(sitPaths(t, 1.35 * lw));
+  for (const t of trips) out.push(boardDots(t, 2.1 * lw) + ringAt(t, 2.6 * lw, 1));
+  out.push(boardLabel(worst, as));
+  // the costliest trip's two arrival times, on the Clark/Lake line
+  const arrive = (t, sw = 0) => [[t.tf, C.pencil], [t.ts, C.ink]].map(([tt, c]) => text(+TX(tt).toFixed(1), +(base - 4).toFixed(1), `${Math.round(tt)} min`, { size: as + sw, anchor: 'middle', fill: c, weight: 600, halo: C.paper })).join('');
+  out.push(arrive(worst));
+  out.push('</g>');
+  // station names and their extra minutes, at their distance; nudged apart where two sit close
+  const yOf = new Map();
   {
-    const ks = isInset ? 8.3 : 7.2;
-    const ky = yy - rowH + 16 + (isInset ? 4 : 0);
-    let kx = ix + labW;
-    const item = (m, lab) => {
-      out.push(`<g transform="translate(${kx + 4} ${ky - ks * 0.35})">${m}</g>`);
-      out.push(text(kx + 11, ky, lab, { size: ks, fill: C.pencil }));
-      kx += 11 + textWidth(lab, ks) + 10;
-    };
-    item(`<circle r="${sr}" fill="${C.ink}"/>`, 'accessible');
-    item(`<circle r="${sr}" fill="${C.paper}" stroke="${C.ink}" stroke-width="0.8"/>`, 'non-accessible');
-    item(`<circle r="${sr}" fill="${C.pencil}"/>`, 'outside the city');
-    const five = 5 * sk, sy = ky - ks * 0.35;
-    const rx = ix + iw - five - 2;
-    out.push(`<path d="M${rx.toFixed(1)},${(sy - 3).toFixed(1)}V${sy.toFixed(1)}H${(rx + five).toFixed(1)}V${(sy - 3).toFixed(1)}" fill="none" stroke="${C.ink}" stroke-width="0.8"/>`);
-    out.push(text(+(rx - 4).toFixed(1), ky, '5 mi', { size: ks, anchor: 'end', fill: C.pencil }));
-    yy = ky + 6;
+    const sorted = [...trips].sort((a, b) => DY(a.d) - DY(b.d));
+    let prev = -Infinity;
+    for (const t of sorted) { const y = Math.max(DY(t.d), prev + fs + 1.5); yOf.set(t.st.id, y); prev = y; }
   }
-  const insetH = yy - iy;
+  const rowLabel = (t, o = {}) =>
+    text(+nameX.toFixed(1), +(yOf.get(t.st.id) + fs * 0.35).toFixed(1), t.st.short, { size: fs, anchor: 'end', ...o }) +
+    text(+exX.toFixed(1), +(yOf.get(t.st.id) + fs * 0.35).toFixed(1), `+${Math.round(t.extra)}`, { size: fs, anchor: 'end', weight: 600, ...o });
+  for (const t of trips) out.push(rowLabel(t));
+  // key
+  let ky = base + 8 + 2 * as + as + 10, kx = ix;
+  const keyItem = (mark, lab, w = 16) => {
+    const tw = textWidth(lab, as);
+    if (kx > ix && kx + w + 4 + tw > ix + iw) { kx = ix; ky += as + 7; }
+    out.push(`<g transform="translate(${(kx + w / 2).toFixed(1)} ${(ky - as * 0.35).toFixed(1)})">${mark}</g>`);
+    out.push(text(+(kx + w + 4).toFixed(1), +ky.toFixed(1), lab, { size: as, fill: C.pencil }));
+    kx += w + 4 + tw + 11;
+  };
+  keyItem(`<line x1="-8" x2="8" stroke="${fullColor}" stroke-width="${1.2 * lw}"/>`, 'Every station open');
+  keyItem(`<line x1="-8" x2="8" stroke="${C.ink}" stroke-width="${1.35 * lw}"/>`, color ? 'Sitting down (train in its line’s color)' : 'Sitting down');
+  keyItem(`<line x1="-8" x2="8" stroke="${C.ink}" stroke-width="${1.3 * lw}" stroke-dasharray="${dashI}"/>`, 'Rolling on the street');
+  keyItem(`<circle r="${2.6 * lw}" fill="${C.paper}" stroke="${C.ink}" stroke-width="1"/>`, 'Start, non-accessible', 8);
+  keyItem(`<circle r="${2.1 * lw}" fill="${C.ink}"/>`, 'Boards, accessible', 8);
+  const insetH = ky + 4 - iy;
   if (isInset) {
-    const t = data.stretches.find((x) => x.city);
-    return svg(out.join(''), { label: `Every 'L' line drawn straight: the longest stretch in the city with no accessible station runs ${t.mi.toFixed(1)} miles on the ${t.line} Line, from ${byId.get(t.a).short} to ${byId.get(t.b).short}.`, viewBox: `0 0 ${iw} ${Math.ceil(insetH + 4)}`, align: 'xMidYMid meet' });
+    // day page: hover a trip (or its station anywhere on the page) to lift it out
+    const tripCard = (t) => ({
+      name: t.st.short,
+      aside: `to ${dest.short}`,
+      big: [`+${Math.round(t.extra)} min`, 'sitting down'],
+      foot: [`${Math.round(t.tf)} min with every station open, ${Math.round(t.ts)} sitting down`, `${Math.round(t.roll.t1 - t.roll.t0)} min rolling to ${byId.get(t.roll.b).short}`],
+    });
+    for (const t of trips) {
+      const hit = `<path d="${fullPath(t)}${sitPaths(t, 1).match(/d="([^"]+)"/g).map((m) => m.slice(3, -1)).join('')}" fill="none" stroke="transparent" stroke-width="7" pointer-events="stroke"/>`;
+      const y = yOf.get(t.st.id);
+      const lab = `<rect x="${ix}" y="${(y - fs * 0.7).toFixed(1)}" width="${(px0 - ix).toFixed(1)}" height="${(fs + 1.5).toFixed(1)}" fill="transparent"/>`;
+      out.push(`<g data-kind="card" data-id="s${t.st.id}" data-tip="${esc(t.st.short)}" data-name="${esc(t.st.short)}" data-card="${attr(tripCard(t))}" data-state-key="s${t.st.id}">${lab}${hit}</g>`);
+    }
+    for (const t of trips) {
+      const g2 = [`<rect x="${ix}" y="${pt - as - 4}" width="${iw}" height="${(base - pt + as + 8).toFixed(1)}" fill="${C.paper}" opacity="0.72"/>`];
+      g2.push(`<line x1="${px0}" x2="${px1}" y1="${base}" y2="${base}" stroke="${C.ink}" stroke-width="0.9"/>`);
+      g2.push(`<path d="${fullPath(t)}" fill="none" stroke="${C.pencil}" stroke-width="1.8" stroke-linejoin="round"/>`);
+      g2.push(sitPaths(t, 2.4), boardDots(t, 3), ringAt(t, 3.4, 1.6));
+      g2.push(rowLabel(t, { weight: 600 }), boardLabel(t, as + 0.4, { weight: 600 }));
+      g2.push(arrive(t, 0.4));
+      out.push(`<g data-state="s${t.st.id}" display="none" pointer-events="none">${g2.join('')}</g>`);
+    }
+    return svg(out.join(''), { label: `Trips to ${dest.short} from the ${trips.length} non-accessible stations on the Blue Line’s O’Hare branch, minute by minute: from ${worst.st.short}, ${Math.round(worst.tf)} minutes with every station open, ${Math.round(worst.ts)} sitting down, starting with a ${Math.round(worst.roll.t1 - worst.roll.t0)}-minute roll away from the Loop to ${byId.get(worst.roll.b).short}.`, viewBox: `0 0 ${iw} ${Math.ceil(ky + 6)}`, align: 'xMidYMid meet' })
+      .replace('<svg ', '<svg data-state-host tabindex="0" ');
   }
 
   // plate: Findings close the column
