@@ -907,9 +907,9 @@ const d25Find = (short, L) => d25St.find((t) => t.short === short && (!L || t.li
 // the closings, named from their CTA pages: [first station, first year, name, CTA page]
 const D25_CLOSINGS = [
   ['Central Park', 2002, 'Douglas branch rebuild', 'https://www.chicago-l.org/operations/lines/DouglasRehab/overview.html'],
-  ['Kedzie', 2006, 'Brown Line expansion', 'https://transitchicago.com/first-temporary-station-closure-dates-announced-for-seven-brown-line-stations'],
+  ['Kedzie', 2006, 'Brown Line expansion', 'https://www.transitchicago.com/cta-officials-dedicate-new-wellington-brown-line-station/'],
   ['Berwyn', 2012, 'Red North repairs', 'https://transitchicago.com/cleaner-brighter-and-more-spacious-berwyn-red-line-station-re-opens-friday-night'],
-  ['47th', 2013, 'Red Line South rebuild', 'https://www.chicago.gov/city/en/depts/other/provdrs/cta/svcs/red_line_south_reconstructionproject.html'],
+  ['47th', 2013, 'Red Line South rebuild', 'https://www.transitchicago.com/redsouth/'],
   ['Damen', 2014, 'Your New Blue', 'https://www.transitchicago.com/damen-blue-line-station-to-close-temporarily-on-october-20-for-major-renovations-as-part-of-your-new-blue-project/'],
   ['Dempster-Skokie', 2015, 'Yellow Line washout', 'https://news.wttw.com/2015/10/29/cta-yellow-line-reopen-friday-free-rides'],
   ['Berwyn', 2021, 'Red-Purple Modernization', 'https://www.transitchicago.com/mayor-johnson-joins-sen-durbin-reps-schakowsky-and-quigley-and-cta-to-open-four-new-fully-accessible-cta-red-line-stations-as-part-of-ctas-historic-red-and-purple-modernization-rpm-phase-one-project/'],
@@ -954,7 +954,7 @@ const d25Story = {
     `Some rings bend every year. ${d25Uic.short}’s rings pinch each summer: from June to August it has ${pct(1 - d25Uic.summer)} fewer entries than the seasons at all stations would give it. The university’s calendar is in the wood.`,
   ],
   plan: [
-    `The next scar is already cut. State/Lake closed on 5 January 2026, to be torn down and rebuilt with elevators; it is due to reopen in 2029. On the map its bark is ink for ${d25Words(d25SLMonths)} months, all of 2026 so far.`,
+    `The next scar is already cut. State/Lake closed on 5 January 2026, to be torn down and rebuilt fully accessible; it is due to reopen in 2029. On the map its bark is ink for ${d25Words(d25SLMonths)} months, all of 2026 so far.`,
     'In August 2026 CTA counted 110 of its 146 rail stations accessible. Its plan (ASAP) aims for all of them by 2038 (Plate VIII). If the past 25 years are a guide, each of the other 36 will carry a scar of its own: months closed, or open around the work, while the elevator goes in.',
   ],
   limits: [
