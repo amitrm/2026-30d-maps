@@ -238,13 +238,17 @@ export function renderDay24(data, { mode = 'gray', variant = 'plate' } = {}) {
     } else uy = 2;
     const n = order.length;
     const bs = isChart ? 7.2 : 6.4; // line-box text
-    const labW = Math.max(...Object.keys(LINES).map((L) => textWidth(L.toUpperCase(), bs, { weight: 600, spacing: 0.4 }))) + 6 + 5;
-    const topH = isChart ? 8 : 6;
-    const cell = (cw - labW) / n;
-    const x0 = mx + labW, y0 = uy + topH;
-    // blocks of rows by line
+    // blocks of rows (and columns) by line
     const blocks = [];
     data.orderLine.forEach((L, i) => { if (!blocks.length || blocks.at(-1).L !== L) blocks.push({ L, a: i, b: i + 1 }); else blocks.at(-1).b = i + 1; });
+    // above the columns: each block's line box, turned upright, over a thin strip the block's width
+    // and beside the rows: the same line boxes and strip, so rows and columns read alike
+    const sh = isChart ? 3.5 : 3, tagGap = 2;
+    const tagW = Math.max(...blocks.map((b) => lineBox(0, 0, b.L, bs).w));
+    const labW = Math.max(...Object.keys(LINES).map((L) => lineBox(0, 0, L, bs).w)) + tagGap + sh + 1;
+    const topH = tagW + tagGap + sh + 1;
+    const cell = (cw - labW) / n;
+    const x0 = mx + labW, y0 = uy + topH;
     // cells: runs of one class along a row, one path per class
     const runs = [[], [], [], []];
     for (let i = 0; i < n; i++) {
@@ -259,14 +263,17 @@ export function renderDay24(data, { mode = 'gray', variant = 'plate' } = {}) {
       }
     }
     runs.forEach((r, c) => out.push(`<path d="${r.join('')}" fill="${SHADES[c]}" pointer-events="none"/>`));
-    // paper rules between the lines' blocks, then the line boxes along the left and colored ticks along the top
+    // paper rules between the lines' blocks, then the line boxes along the left and over the top
     for (const b of blocks.slice(1)) {
       out.push(`<line x1="${x0}" x2="${x0 + n * cell}" y1="${(y0 + b.a * cell).toFixed(2)}" y2="${(y0 + b.a * cell).toFixed(2)}" stroke="${C.paper}" stroke-width="1" pointer-events="none"/>`);
       out.push(`<line y1="${y0}" y2="${y0 + n * cell}" x1="${(x0 + b.a * cell).toFixed(2)}" x2="${(x0 + b.a * cell).toFixed(2)}" stroke="${C.paper}" stroke-width="1" pointer-events="none"/>`);
     }
     for (const b of blocks) {
-      out.push(lineBox(x0 - 5, y0 + ((b.a + b.b) / 2) * cell, b.L, bs).s);
-      out.push(`<rect x="${(x0 + b.a * cell + 0.5).toFixed(2)}" y="${y0 - topH + 1}" width="${((b.b - b.a) * cell - 1).toFixed(2)}" height="${topH - 3}" fill="${color ? LINES[b.L] : C.fog}"/>`);
+      out.push(lineBox(x0 - sh - 1 - tagGap, y0 + ((b.a + b.b) / 2) * cell, b.L, bs).s);
+      out.push(`<rect x="${(x0 - sh - 1).toFixed(2)}" y="${(y0 + b.a * cell + 0.5).toFixed(2)}" width="${sh}" height="${((b.b - b.a) * cell - 1).toFixed(2)}" fill="${color ? LINES[b.L] : C.fog}"/>`);
+      out.push(`<rect x="${(x0 + b.a * cell + 0.5).toFixed(2)}" y="${(y0 - sh - 1).toFixed(2)}" width="${((b.b - b.a) * cell - 1).toFixed(2)}" height="${sh}" fill="${color ? LINES[b.L] : C.fog}"/>`);
+      const tb = lineBox(0, 0, b.L, bs);
+      out.push(`<g transform="translate(${(x0 + ((b.a + b.b) / 2) * cell).toFixed(2)} ${(y0 - sh - 1 - tagGap).toFixed(2)}) rotate(-90)">${lineBox(tb.w, 0, b.L, bs).s}</g>`);
     }
     // hover: a row per station, lighting its row and column
     if (hooks) {
@@ -328,7 +335,7 @@ export function renderDay24(data, { mode = 'gray', variant = 'plate' } = {}) {
   const exW = textWidth('+00', fs, { weight: 600 });
   const nameX = ix + nameW + 3, exX = nameX + 6 + exW;
   const px0 = exX + 12, px1 = ix + iw - textWidth('8 mi', as) - 8;
-  const pt = iy + as + 6, ph = isInset ? 150 : 196, base = pt + ph;
+  const pt = iy + as + 6, ph = isInset ? 132 : 182, base = pt + ph;
   const TX = (t) => px0 + (t / tMax) * (px1 - px0);
   const DY = (d) => pt + ((dMax - d) / dMax) * ph;
   const P = (t, id) => `${TX(t).toFixed(1)},${DY(dist(id)).toFixed(1)}`;
