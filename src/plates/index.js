@@ -63,6 +63,8 @@ import { renderDay23, CHART_TITLE as D23_CHART_TITLE, CHART_NOTE as D23_CHART_NO
 import { renderDay21, CHART_TITLE as D21_CHART_TITLE, CHART_NOTE as D21_CHART_NOTE, INSET_TITLE as D21_INSET, insetNote as d21InsetNote, longDate as d21Date } from './day21.js';
 import day24Data from '../../days/day24-network/output/plate.json';
 import { renderDay24, stationsOf as d24StationsOf, CHART_TITLE as D24_CHART_TITLE, CHART_NOTE as D24_CHART_NOTE, INSET_TITLE as D24_INSET, INSET_NOTE as D24_INSET_NOTE, longDate as d24Date } from './day24.js';
+import day25Data from '../../days/day25-is-this-a-map/output/plate.json';
+import { renderDay25, stationsOf as d25StationsOf, CHART_TITLE as D25_CHART_TITLE, CHART_NOTE as D25_CHART_NOTE, INSET_TITLE as D25_INSET, monthName as d25Month, span as d25Span } from './day25.js';
 import { renderDay07, CHART_NOTE as D7_CHART_NOTE, chartTitle as d7ChartTitle, insetTitle as d7InsetTitle, clock as d7Clock, dayLong as d7Day, hundreds as d7Hundreds, sortOutages as d7Sort } from './day07.js';
 
 // Grid ledger row, every map plate. South of Roosevelt the numbers are not 800 a mile (Plate XXII).
@@ -896,6 +898,74 @@ const d24Story = {
 };
 d24Story.sections = [['Background', d24Story.background], ['Findings', d24Story.findings, true], ['The plan', d24Story.plan], ['What the map cannot see', d24Story.limits]];
 
+// Every number below is computed from the plotted data (days/day25-is-this-a-map/output/plate.json). What each
+// closing was for is from the CTA and city pages linked in the ledger's Closings row.
+const d25 = day25Data.summary;
+const d25St = d25StationsOf(day25Data);
+const d25ById = new Map(d25St.map((t) => [t.id, t]));
+const d25Find = (short, L) => d25St.find((t) => t.short === short && (!L || t.lines.includes(L)));
+// the closings, named from their CTA pages: [first station, first year, name, CTA page]
+const D25_CLOSINGS = [
+  ['Central Park', 2002, 'Douglas branch rebuild', 'https://www.chicago-l.org/operations/lines/DouglasRehab/overview.html'],
+  ['Kedzie', 2006, 'Brown Line expansion', 'https://transitchicago.com/first-temporary-station-closure-dates-announced-for-seven-brown-line-stations'],
+  ['Berwyn', 2012, 'Red North repairs', 'https://transitchicago.com/cleaner-brighter-and-more-spacious-berwyn-red-line-station-re-opens-friday-night'],
+  ['47th', 2013, 'Red Line South rebuild', 'https://www.chicago.gov/city/en/depts/other/provdrs/cta/svcs/red_line_south_reconstructionproject.html'],
+  ['Damen', 2014, 'Your New Blue', 'https://www.transitchicago.com/damen-blue-line-station-to-close-temporarily-on-october-20-for-major-renovations-as-part-of-your-new-blue-project/'],
+  ['Dempster-Skokie', 2015, 'Yellow Line washout', 'https://news.wttw.com/2015/10/29/cta-yellow-line-reopen-friday-free-rides'],
+  ['Berwyn', 2021, 'Red-Purple Modernization', 'https://www.transitchicago.com/mayor-johnson-joins-sen-durbin-reps-schakowsky-and-quigley-and-cta-to-open-four-new-fully-accessible-cta-red-line-stations-as-part-of-ctas-historic-red-and-purple-modernization-rpm-phase-one-project/'],
+  ['Racine', 2023, 'Forest Park branch rebuild', 'https://www.transitchicago.com/-racine-blue-line-main-stationhouse-reopens-with-accessibility-improvements-and-vivid-public-artwork-/'],
+  ['State/Lake', 2026, 'State/Lake rebuild', 'https://news.wttw.com/2025/12/04/cta-statelake-station-will-be-demolished-january-gleaming-replacement-open-2029'],
+];
+const d25Year = (i) => 2001 + Math.floor(i / 12);
+const d25Groups = day25Data.groups.map((g) => {
+  const first = d25ById.get(g.rows[0][0]);
+  const c = D25_CLOSINGS.find(([short, y]) => short === first.short && y === d25Year(g.a));
+  if (!c) throw new Error(`Day 25: no name for the closing at ${first.short}, ${d25Year(g.a)}`);
+  return { ...g, name: c[2], url: c[3], stations: g.rows.map(([id]) => d25ById.get(id)) };
+});
+const d25G = (name) => d25Groups.find((g) => g.name === name);
+const d25Months = (g) => g.rows.map(([, a, b]) => b - a + 1);
+const d25Y = d25.years;
+const d25Stumps = d25St.filter((t) => t.last < day25Data.nfull - 1).sort((a, b) => a.last - b.last);
+const d25Saplings = d25St.filter((t) => t.first > 0).sort((a, b) => a.first - b.first);
+const d25NotAcc = d25St.filter((t) => t.scars.some(([a]) => a < day25Data.nfull) && t.last >= day25Data.nfull - 1 && !t.ada);
+const d25Uic = d25Find('UIC-Halsted');
+const d25Biggest = [...d25St].sort((a, b) => b.tot - a.tot)[0];
+const d25WW = d25Find('Washington/Wabash');
+const d25Lst = (xs) => (xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+const d25M = (v) => `${Math.round(v / 1e6)} million`;
+const d25Words = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
+const d25Cap = (w) => w.replace(/^./, (c) => c.toUpperCase());
+const d25Moved = Math.max(...d25St.map((t) => Math.hypot(t.fx - t.x, t.fy - t.y)));
+const d25SL = d25Find('State/Lake');
+const d25SLMonths = d25SL.scars.filter(([, b]) => b >= day25Data.nfull).reduce((n, [a, b]) => n + b - Math.max(a, day25Data.nfull) + 1, 0);
+const d25Story = {
+  background: [
+    'Is this a map? Every ‘L’ station is drawn where it stands, as the cross-section of a tree. CTA has counted the riders entering each station every day since 2001; summed by month, those counts grow the rings.',
+    'One ring a year, from 2001 at the center to 2025. January points up and the months go round clockwise; in each direction a ring is as wide as that month’s entries. The months every station shares, fewer riders in winter and more in the fall, are divided out, so a ring bends only where its own station did something different. The outermost line, January to September 2026, is the bark, still growing.',
+    `A tree’s area is its station’s entries over the 25 years. In the Loop the trees crowd, so they are pushed apart; a thin line leads back to the station. Hover a tree to see it up close, or a group in the chart to find its trees on the map.`,
+  ],
+  findings: [
+    day25Data.finding,
+    `Every tree carries the same story in its rings. They widen to ${d25.peakYear}, ${d25M(d25Y[d25.peakYear])} entries at all stations. Then 2020 draws a thin dark ring through every one: ${d25M(d25Y[2020])}, ${pct(d25Y[2020] / d25Y[2019])} of 2019. By 2025 the rings were back to ${pct(d25Y[2025] / d25Y[2019])} (${d25M(d25Y[2025])}).`,
+    `Most scars are rebuilds that ended with an elevator or a ramp. The Brown Line closed ${d25G('Brown Line expansion').rows.length} stations in turn from ${d25Year(d25G('Brown Line expansion').a)} to ${d25Year(d25G('Brown Line expansion').b)}, some for a year or more. The Red Line South closed ${d25G('Red Line South rebuild').rows.length} stations for ${d25Words(Math.max(...d25Months(d25G('Red Line South rebuild'))))} months in 2013 and added elevators at Garfield, 63rd and 87th. Lawrence and Berwyn closed for ${d25Words(Math.round(Math.min(...d25Months(d25G('Red-Purple Modernization'))) / 12))} years, ${d25Year(d25G('Red-Purple Modernization').a)} to ${d25Year(d25G('Red-Purple Modernization').b)}, and reopened fully accessible.`,
+    `The one scarred station that is not accessible today, ${d25Lst(d25NotAcc.map((t) => `${t.short} on the ${t.lines[0]} Line`))}, closed for two months in 2014 for a renovation that added no elevator.`,
+    `Three stumps stand in the Loop: ${d25Lst(d25Stumps.map((t) => `${t.short} (closed ${d25Year(t.last + 1)})`))}. Between the last two stands a young tree, ${d25WW.short}, opened in ${d25Year(d25WW.first)} and accessible. ${d25Cap(d25Words(d25Saplings.length))} trees started after 2001; all are accessible.`,
+    `Some rings bend every year. ${d25Uic.short}’s rings pinch each summer: from June to August it has ${pct(1 - d25Uic.summer)} fewer entries than the seasons at all stations would give it. The university’s calendar is in the wood.`,
+  ],
+  plan: [
+    `The next scar is already cut. State/Lake closed on 5 January 2026, to be torn down and rebuilt with elevators; it is due to reopen in 2029. On the map its bark is ink for ${d25Words(d25SLMonths)} months, all of 2026 so far.`,
+    'In August 2026 CTA counted 110 of its 146 rail stations accessible. Its plan (ASAP) aims for all of them by 2038 (Plate VIII). If the past 25 years are a guide, each of the other 36 will carry a scar of its own: months closed, or open around the work, while the elevator goes in.',
+  ],
+  limits: [
+    'Entries, not riders. The counts are turnstile entries: a rider who changes trains inside a station is not counted again, and one who leaves the system is not counted at all.',
+    `Closed, or nearly. A scar is ${day25Data.qa.scarRule.months} months or more with entries under ${Math.round(day25Data.qa.scarRule.share * 100)}% of the station’s usual share of all entries. Closings shorter than two calendar months, or around half the station only, do not show. A stricter rule (under 20%) finds ${day25Data.qa.scarredAt['0.2']} scarred stations, a looser one (under 50%) ${day25Data.qa.scarredAt['0.5']}, as it starts to catch partial closings.`,
+    'Doubled days. In July and August 2011 the published file lists 618 station-days twice, with nearly equal counts; each is counted once here.',
+    `Moved trees. Where trees crowd, chiefly in the Loop, they sit up to ${d25Moved.toFixed(1)} miles from their stations. Washington/State, Madison/Wabash and Randolph/Wabash are no longer on CTA’s list of stops and are placed by hand.`,
+  ],
+};
+d25Story.sections = [['Background', d25Story.background], ['Findings', d25Story.findings, true], ['The plan', d25Story.plan], ['What the map cannot see', d25Story.limits]];
+
 export const plates = {
   1: {
     file: 'day01-the-doors',
@@ -1586,6 +1656,38 @@ export const plates = {
           const j = day24Data.order.indexOf(b);
           return [d24ById.get(a).name, d24ById.get(b).name, day24Data.full[i][j], day24Data.extra[i][j]];
         })),
+      ]),
+  },
+  25: {
+    file: 'day25-tree-rings',
+    render: (o) => renderDay25({ ...day25Data, findings: d25Story.findings.slice(1, 4), groupNames: d25Groups.map((g) => g.name), boundary: cityBoundary.rings }, o), // the headline is the plate's finding note
+    subtitle: 'Every ‘L’ station as a tree, one ring a year since 2001. The dark scars are the months it was closed.',
+    finding: day25Data.finding,
+    story: d25Story,
+    ledger: [
+      ['Entries', `CTA, ‘L’ Station Entries, Daily Totals (Chicago Data Portal 5neh-572f), pulled ${day25Data.asOf}: entries at all turnstiles, every station and day from ${d25Month(0)} to ${d25Month(day25Data.m[0].length - 1)}, summed by month. July and August 2011: days listed twice counted once.`, day25Data.sources.entries],
+      ['Rings', 'One ring a year, 2001 to 2025; January to September 2026 as the bark. In each direction (January at the top, clockwise) a ring is as wide as that month’s entries divided by the month’s share of the year at all stations, 2001–2019. Tree area: entries 2001–2025.'],
+      ['Scars', `${day25Data.qa.scarRule.months} months or more under ${Math.round(day25Data.qa.scarRule.share * 100)}% of the station’s usual share of all entries (a centered ten-year 75th percentile); March to July 2020 left out. Closed months are drawn as wide as the station’s usual month (its median).`],
+      ['Closings', d25Groups.map((g) => [`${g.name} (${d25Year(g.a)})`, g.url])],
+      ['Stations', 'Chicago Data Portal, List of ‘L’ Stops (8pix-ypme), accessible today as on Plate VIII (Racine and Austin corrected). Washington/State, Madison/Wabash and Randolph/Wabash placed by hand at their street corners.', day25Data.sources.stops],
+      ['Layout', `Tree radius ${day25Data.kr} miles per square root of a million entries; trees that overlap are pushed apart, each pulled gently back to its station.`],
+      ['Track', 'CTA GTFS rail shapes, as on Plate XXIV.'],
+      ['Grid', GRID_NOTE],
+      ['Limits', `City of Chicago, ${cityBoundary.source} · ${cityBoundary.dataset_id} · pulled ${cityBoundary.pulled}`, cityBoundary.url],
+    ],
+    page: {
+      chart: { title: D25_CHART_TITLE, note: D25_CHART_NOTE },
+      inset: { title: D25_INSET },
+    },
+    csv: () =>
+      csv([
+        ['station', 'lines', 'accessible_today', 'year', 'entries', 'months_closed_or_nearly'],
+        ...d25St.flatMap((t) => Array.from({ length: Math.ceil(t.m.length / 12) }, (_, k) => {
+          const a = k * 12, b = Math.min(a + 12, t.m.length);
+          if (b <= t.first || a > t.last) return null;
+          const closed = t.scars.reduce((n, [x, y]) => n + Math.max(0, Math.min(y, b - 1) - Math.max(x, a) + 1), 0);
+          return [t.name, t.lines.join(' '), t.ada ? 'yes' : 'no', 2001 + k + (b - a < 12 ? ` (Jan–${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][b - a - 1]})` : ''), t.m.slice(a, b).reduce((x, y) => x + y, 0), closed];
+        }).filter(Boolean)),
       ]),
   },
 };
