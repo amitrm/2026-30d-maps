@@ -70,6 +70,10 @@ import { renderDay07, CHART_NOTE as D7_CHART_NOTE, chartTitle as d7ChartTitle, i
 // Grid ledger row, every map plate. South of Roosevelt the numbers are not 800 a mile (Plate XXII).
 const GRID_NOTE = 'Each square is one mile, measured from State & Madison. Grid lines carry street numbers: south of Madison, 1200 S is Roosevelt, 2200 S Cermak, 3100 S 31st Street, then 800 a mile.';
 
+// Correction of 1 December 2026 (atlas.walk): plates III, V, VII, VIII, X, XXIII and XXIV. The old values are
+// as first published; the new ones come from the data.
+const corrected = (was, redrawn = true) => ['Corrected', `1 December 2026. Some streets were counted at double their length, and where two streets join the same two corners their lengths were added together, so some walks came out too long. Every walk was measured again${redrawn ? ' and the plate redrawn' : '; the drawing did not change'}. ${was}`];
+
 const csv = (rows) =>
   rows.map((r) => r.map((v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v)).join(',')).join('\n') + '\n';
 
@@ -1038,6 +1042,7 @@ export const plates = {
     finding: day03Data.finding,
     story: d3Story,
     ledger: [
+      corrected(`As first published: 26% of Chicagoans within a half-mile walk of an ‘L’ station (now ${pct(d3.nearShare)}) and about 115,000 people near non-accessible stations only (now about ${thousands(d3.nearNonAccessible)}).`),
       ['Source', `CTA – List of 'L' Stops, Chicago Data Portal · ${day03Data.ledger.dataset_id} · pulled ${day03Data.ledger.pulled}`, day03Data.ledger.url],
       ['Walk', `OpenStreetMap walk network, Geofabrik extract of ${day03Data.osm.extract}, filtered with OSMnx’s walk rules. A half mile is ${Math.round(day03Data.walkM)} m along the network. Step-free: the same network without its ${fmt(day03Data.network.stairs)} mapped stair segments and ${day03Data.network.wheelchairNo} ways tagged wheelchair=no; its ${day03Data.network.elevators} mapped elevators and all ramps are kept. © OpenStreetMap contributors (ODbL).`, day03Data.osm.url],
       ['People', `2020 Census, Redistricting Data (P.L. 94-171): ${fmt(d3.residents)} residents in ${fmt(day03Data.census.blocks)} blocks, each placed by the walk from its internal point. Ambulatory difficulty: ACS 2020–2024 5-year, table B18105, by tract, spread over blocks by population.`, 'https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html'],
@@ -1097,6 +1102,7 @@ export const plates = {
     finding: day05Data.finding,
     story: d5Story,
     ledger: [
+      corrected(`As first published: 1,330 crossings within one block of transit, 8% of them with an APS (now ${fmt(d5.priority)} and ${pct(d5.priorityAps / d5.priority)}). The headline is unchanged.`, false),
       ['APS', `CDOT, Chicago APS Semi-Annual Report, June 2026: ${d5.cdot.aps} intersections with APS and their install dates (Appendix A), as of ${d5Date(d5.cdot.asOf)}; ChicagoAPS.org, list as of ${d5Date(d5.listedAsOf)}: ${d5.listedNow}. Each is placed by its street names, or its address on the grid, on the nearest signalized crossing; two could not be placed.`, d5Src.report],
       ['Signals', `OpenStreetMap, Geofabrik extract of ${day05Data.osmDate}: signal and signalized-crosswalk nodes within 80 m of each other form one crossing; it counts when a crosswalk there has a walk signal. ${fmt(d5.signals)} crossings, against CDOT’s ${fmt(d5.cdot.signals)}. © OpenStreetMap contributors (ODbL).`, 'https://download.geofabrik.de/north-america/us/illinois.html'],
       ['Block', 'The court order’s 1/8 mile, 201 m, walked on the OpenStreetMap walk network (as Plate III), from each station’s mapped point.'],
@@ -1165,6 +1171,7 @@ export const plates = {
     finding: day07Data.finding,
     story: d7Story,
     ledger: [
+      corrected(`As first published: about 15,600 residents lost the step-free half mile (now about ${d7Hundreds(d7.lost)}). The alerts, the stations and the timed run are unchanged.`),
       ['Alerts', `CTA Customer Alerts API, active alerts at ${d7At} (Chicago time): ${d7.elevatorAlerts} with the impact “Elevator Status”, for ${d7.elevators} elevators at ${d7.stationsWithOutage} stations. No key needed.`, day07Data.source.url],
       ['Platforms', `CTA List of ‘L’ Stops · ${day07Data.stops.id} · pulled ${day07Data.stops.pulled}. Each stop is one platform direction, named by its terminals. An alert closes the stops its words name (a terminal, or a line without a direction); a street elevator, or an elevator with no platform named, closes every stop.`, day07Data.stops.url],
       ['Run', d7Run.live ? `Timed: from the pull to the plate data in ${d7Run.minutes.toFixed(1)} minutes, inside the challenge’s ten.` : `Rebuilt from the saved pull of ${d7At}; the timed run is recorded in the notebook.`],
@@ -1196,6 +1203,7 @@ export const plates = {
     finding: day08Data.finding,
     story: d8Story,
     ledger: [
+      corrected(`As first published: 22% of Chicagoans within a step-free half mile of a station today (now ${pct(d8.todayShare)}), and 64% of the gain at stations with no date or no money (now ${pct(d8.noDateShare)}).`),
       ['Promise', 'CTA, All Stations Accessibility Program (ASAP) Strategic Plan, 2024 update, Table 5: each non-accessible station by phase. Phase dates and funding from CTA’s ASAP page; Racine (Blue) and Austin (Green) accessible per CTA’s releases of October 2025 and 7 August 2026.', day08Data.asap.plan],
       ['Extension', 'Red Line Extension: four stations at 103rd, 111th, Michigan Avenue and 130th (CTA RLE FAQ), placed where the extension’s alignment, as mapped in OpenStreetMap (railway=construction), crosses those streets. Opening 2030.', day08Data.asap.rleFaq],
       ['Stations', `CTA List of ‘L’ Stops · ${day08Data.source.id} · pulled ${day08Data.source.pulled}; accessible as on Plate I, an elevator or ramp to every platform.`, day08Data.source.url],
@@ -1254,6 +1262,7 @@ export const plates = {
     finding: day10Data.finding,
     story: d10Story,
     ledger: [
+      corrected(`As first published: about 359,000 residents over 15 minutes (now about ${thousands(d10.over15)}). The headline is unchanged. The correction was made later, outside the logged session.`),
       ['Service', `CTA bus and train schedule (GTFS), feed of ${day10Data.gtfs.snapshot}, for ${d10Day(day10Data.serviceDay)}, departures from 8:30 to 9:30 p.m.: ${day10Data.gtfs.routes} routes. Trains count only at accessible stations, as on Plate VIII (Racine and Austin included).`, day10Data.gtfs.url],
       ['Walk', `Step-free (no stairs) on the OpenStreetMap walk network, Geofabrik extract of ${day10Data.osm}, from each block’s center to each route’s nearest stop within four blocks (half a mile), at 3 feet a second. © OpenStreetMap contributors (ODbL).`, 'https://download.geofabrik.de/north-america/us/illinois.html'],
       ['Speed', 'Manual on Uniform Traffic Control Devices (2009), section 4E.06: a walking speed of 3 feet a second for the whole crossing time (paragraph 14); 3.5 feet a second for clearance, slower where people who walk slower or use wheelchairs routinely cross.', day10Data.sources.mutcd],
@@ -1609,6 +1618,7 @@ export const plates = {
     finding: day23Data.finding,
     story: d23Story,
     ledger: [
+      corrected(`As first published: half of residents walk more than 0.73 mile on the Far Southwest Side and 0.79 mile on the Far Southeast Side (now ${mi2(d23Side('Far Southwest Side').median)} and ${mi2(d23Side('Far Southeast Side').median)}). The headline is unchanged.`),
       ['Stores', `USDA Food and Nutrition Service, Historical SNAP Retailer Locator Data 2005–${day23Data.snap.now}, downloaded ${d23Date(day23Data.snap.pulled)}. Full grocery: a store typed Supermarket, Super Store or Large Grocery Store, authorized on 31 December; ${d23q.clubsLeftOut} warehouse clubs (Costco, Sam’s Club) left out. Indiana stores near the city included.`, [['Data', day23Data.snap.page], ['File', day23Data.snap.url]]],
       ['Walk', `© OpenStreetMap contributors (ODbL), Geofabrik extract of Illinois, ${d23Date(day23Data.osm.date)}: the walk network of Plate III, the city and a mile around. Each store joins it at its nearest walkway; each block takes the walk from its internal point. The walk is about ${d23q.detour} times the straight line. About ${thousands(d23q.blocksServedOutside)} residents’ nearest full grocery lies outside the city.`, 'https://www.openstreetmap.org/copyright'],
       ['People', `2020 Census, Redistricting Data (P.L. 94-171): ${fmt(d23.pop)} residents in ${fmt(day23Data.blocks.length)} blocks. Difficulty walking: ACS 2020–2024 5-year, table B18105, by tract, spread over blocks by population (an estimate).`, 'https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html'],
@@ -1636,6 +1646,7 @@ export const plates = {
     finding: day24Data.finding,
     story: d24Story,
     ledger: [
+      corrected(`As first published: half of the trips that cost extra time take more than 13 extra minutes (now ${Math.round(d24.medianExtraIfAny)}). The headline is unchanged.`),
       ['Schedule', `CTA GTFS, feed of ${d24Date(day24Data.gtfs.feed)}: rail trips on Wednesday ${d24Date(day24Data.gtfs.day)} leaving their first stop between 10 a.m. and 3 p.m. Ride: the median time between consecutive stations, by line and direction. Wait: half the time between trains in that direction.`, day24Data.gtfs.url],
       ['Stations', `The ${d24.stations} ‘L’ stations in the city on that schedule, ${d24.accessible} accessible: Chicago Data Portal, List of ‘L’ Stops (8pix-ypme), with CTA’s flags corrected as on Plate VIII (Racine and Austin). The schedule’s own wheelchair_boarding flags agree at every station.`, [['Stops', day24Data.sources.stops], ['ASAP', day24Data.sources.asap]]],
       ['Streets', `© OpenStreetMap contributors, under the Open Database License, extract of ${d24Date(day24Data.osm.date)}: the walk network without stairs or ways tagged wheelchair=no, as on Plates III and X. Rolls at ${day24Data.rollMps} m/s, up to ${day24Data.rollCapMi} miles between stations.`, day24Data.osm.url],

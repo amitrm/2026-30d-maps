@@ -116,6 +116,23 @@ def step_free(g: nx.MultiDiGraph) -> nx.MultiDiGraph:
     return h
 
 
+def least(rows: np.ndarray, cols: np.ndarray, w: np.ndarray, n: int) -> csr_array:
+    """Symmetric ``n`` x ``n`` matrix of undirected edges that keeps the shortest of parallel edges.
+
+    ``csr_array`` adds up repeated (row, column) entries, so two edges between the same nodes must be
+    reduced to the shorter one before the matrix is built.
+    """
+    r, c = np.minimum(rows, cols), np.maximum(rows, cols)
+    w = np.maximum(w, 0.01)  # zero-length edges would vanish from a sparse matrix
+    o = np.lexsort((w, c, r))
+    r, c, w = r[o], c[o], w[o]
+    first = np.r_[True, (r[1:] != r[:-1]) | (c[1:] != c[:-1])] if len(r) else np.zeros(0, bool)
+    r, c, w = r[first], c[first], w[first]
+    loop = r == c
+    r, c, w = r[~loop], c[~loop], w[~loop]  # an edge back to its own node is no way anywhere
+    return csr_array((np.r_[w, w], (np.r_[r, c], np.r_[c, r])), shape=(n, n))
+
+
 @dataclass
 class Edges:
     """Undirected edge table of a graph, with geometry, in the graph's node order."""
@@ -132,8 +149,10 @@ class Edges:
         xy = {n: (d['x'], d['y']) for n, d in g.nodes(data=True)}
         seen, rows = set(), []
         for u, v, k, d in g.edges(keys=True, data=True):
-            key = (min(u, v), max(u, v), d.get('osmid') if not isinstance(d.get('osmid'), list)
-                   else tuple(d['osmid']))
+            # the reverse of an edge already seen: same nodes, same ways (their order turns round) and length;
+            # two edges that share ways but not length are two ways round, and both stay
+            ways = d['osmid'] if isinstance(d['osmid'], list) else [d['osmid']]
+            key = (min(u, v), max(u, v), tuple(sorted(ways)), round(d['length'], 1))
             if key in seen:
                 continue
             seen.add(key)
@@ -144,9 +163,7 @@ class Edges:
                    np.array(geom, dtype=object))
 
     def matrix(self) -> csr_array:
-        n = len(self.nodes)
-        w = np.maximum(self.length, 0.01)  # zero-length edges would vanish from a sparse matrix
-        return csr_array((np.r_[w, w], (np.r_[self.u, self.v], np.r_[self.v, self.u])), shape=(n, n))
+        return least(self.u, self.v, self.length, len(self.nodes))
 
 
 def main_component(g: nx.MultiDiGraph) -> nx.MultiDiGraph:
@@ -172,11 +189,9 @@ def reach(edges: Edges, keys: list[str], points: np.ndarray, limit: float = np.i
     virt = n + np.arange(m)
     h = hit[ok]
     du, dv = along[ok] + offset[ok], edges.length[h] - along[ok] + offset[ok]
-    base = edges.matrix().tocoo()
-    rows = np.r_[base.row, virt, edges.u[h], virt, edges.v[h]]
-    cols = np.r_[base.col, edges.u[h], virt, edges.v[h], virt]
-    w = np.maximum(np.r_[base.data, du, du, dv, dv], 0.01)
-    mat = csr_array((w, (rows, cols)), shape=(n + m, n + m))
+    rows = np.r_[edges.u, virt, virt]
+    cols = np.r_[edges.v, edges.u[h], edges.v[h]]
+    mat = least(rows, cols, np.r_[edges.length, du, dv], n + m)
     dist, _, src = dijkstra(mat, directed=False, indices=virt, limit=limit, min_only=True,
                             return_predecessors=True)
     names = np.array(keys, dtype=object)[ok]
