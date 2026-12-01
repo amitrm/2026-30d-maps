@@ -65,6 +65,8 @@ import day24Data from '../../days/day24-network/output/plate.json';
 import { renderDay24, stationsOf as d24StationsOf, CHART_TITLE as D24_CHART_TITLE, CHART_NOTE as D24_CHART_NOTE, INSET_TITLE as D24_INSET, INSET_NOTE as D24_INSET_NOTE, longDate as d24Date } from './day24.js';
 import day25Data from '../../days/day25-is-this-a-map/output/plate.json';
 import { renderDay25, stationsOf as d25StationsOf, CHART_TITLE as D25_CHART_TITLE, CHART_NOTE as D25_CHART_NOTE, INSET_TITLE as D25_INSET, monthName as d25Month, span as d25Span } from './day25.js';
+import day26Data from '../../days/day26-water/output/plate.json';
+import { renderDay26, stretchesOf as d26StretchesOf, stretchName as d26Name, CHART_TITLE as D26_CHART_TITLE, CHART_NOTE as D26_CHART_NOTE, INSET_TITLE as D26_INSET, longDate as d26Date } from './day26.js';
 import { renderDay07, CHART_NOTE as D7_CHART_NOTE, chartTitle as d7ChartTitle, insetTitle as d7InsetTitle, clock as d7Clock, dayLong as d7Day, hundreds as d7Hundreds, sortOutages as d7Sort } from './day07.js';
 
 // Grid ledger row, every map plate. South of Roosevelt the numbers are not 800 a mile (Plate XXII).
@@ -970,6 +972,51 @@ const d25Story = {
 };
 d25Story.sections = [['Background', d25Story.background], ['Findings', d25Story.findings, true], ['The plan', d25Story.plan], ['What the map cannot see', d25Story.limits]];
 
+// Every number below is computed from the plotted data (days/day26-water/output/plate.json); the closed
+// bridges are from CDOT's project pages linked in the ledger.
+const d26 = day26Data.summary;
+const d26R = day26Data.reaches;
+const d26q = day26Data.qa;
+const d26P = day26Data.people;
+const d26Mi = (v) => `${v.toFixed(1)} miles`;
+const d26Med = (v) => `${v.toFixed(2)} miles`; // medians: two decimals, so “or less” stays true
+const d26St = d26StretchesOf(day26Data);
+const d26Widest = [...d26St].sort((a, b) => b.max - a.max)[0];
+const d26Ship = d26St.filter((t) => t.reach === 'ssc').sort((a, b) => b.max - a.max)[0];
+const d26Closed = Object.fromEntries(day26Data.closed.map((c) => [c.name, c]));
+const d26Chi = d26Closed['Chicago Avenue'], d26Lake = d26Closed['Lake Street'];
+const [d26One, d26Two, d26Three] = day26Data.ideas;
+const d26Between = (i) => `between ${i.a} and ${i.b}`;
+const d26Words = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six'][n] ?? String(n);
+const d26Story = {
+  background: [
+    `Water is narrow in Chicago: half of the length of its rivers is about ${Math.round(d26q.waterFeet / 10) * 10} feet across or less. Walking to the other side is another matter. The walk goes along one bank to a bridge, over it, and back along the other. This plate draws each river as wide as that walk.`,
+    `Every ${day26Data.step} meters along the river, the map takes the nearest street on each bank and finds the shortest walk between the two, along OpenStreetMap’s streets, sidewalks and shared paths. Half of that walk is drawn on each side of the water, at the scale of the map: where the river looks a mile wide, the walk is a mile. It pinches where a person can walk across, and swells in between.`,
+    'The dark line is the water itself. Hover a swelling, or its twin in the chart, for its longest walk and the people who live beside it.',
+  ],
+  findings: [
+    day26Data.finding,
+    `The grid keeps its promise unevenly. North of Madison, half of the river’s length takes ${d26Med(day26Data.sides.north.median)} or more to cross, and ${pct(day26Data.sides.north.overOne)} takes more than a mile. South of Madison, half takes ${d26Med(day26Data.sides.south.median)} or more, and ${pct(day26Data.sides.south.overOne)} more than a mile.`,
+    `Downtown has a bridge at nearly every street: half of the Main Stem takes ${d26Med(d26R.main.median)} or less. On the Calumet River the same measure is ${d26Med(d26R.cal.median)}. Between ${d26Widest.a} and ${d26Widest.b}, the ${d26Mi(d26Widest.miles)} of river in the city have no bridge a person can walk across, and the walk to the other bank reaches ${d26Mi(d26Widest.max)}. The Sanitary and Ship Canal swells to ${d26Mi(d26Ship.max)} between ${d26Ship.a} and ${d26Ship.b}.`,
+    `People and bridges gather in the same places. About ${thousands(d26P.near)} Chicagoans live within half a mile of these rivers, and half of them are ${d26Med(d26P.median)} or less from the street across. For about ${thousands(d26P.overOne)} it is more than a mile.`,
+    `A closed bridge makes the river wider. Chicago Avenue is closed for rebuilding until ${d26Chi.until}. Beside it, the walk across is ${d26Mi(d26Chi.before)} today; with the bridge open it would be ${d26Mi(d26Chi.after)}. About ${hundreds(d26Chi.residents)} people live along the water it changes. Lake Street, closed until ${d26Lake.until}, changes little: Randolph Street’s bridge is a block away.`,
+  ],
+  possible: [
+    `A bridge is the shortest mile a city can build. To see where one would count most, a footbridge was tried every 200 meters of every stretch with people living beside it, with the two closed bridges open again. The ${d26Words(day26Data.ideas.length)} numbered places would bring the other bank a quarter mile closer, or more, for the most people.`,
+    `The first is on the Main Stem ${d26Between(d26One)}, where about ${hundreds(d26One.gainers)} people live close enough to gain. The second is on the South Branch ${d26Between(d26Two)} (about ${hundreds(d26Two.gainers)}), and the third on the North Branch ${d26Between(d26Three)} (about ${hundreds(d26Three.gainers)}).`,
+    'This ranks distance and nothing else. It does not know what a bridge would cost, who owns the land, how tall the boats are or where people want to go. Along the Calumet the swellings are largest and the neighbors fewest, so a ranking by people passes most of them by.',
+  ],
+  limits: [
+    'Street to street. The walk starts and ends on a street, not at the water’s edge. Where factories, rail yards or forest preserves keep the streets back from the river, that distance is part of the walk.',
+    `A map’s idea of a path. A path missing from OpenStreetMap is missing here, and a private one is left out. The network runs ${d26q.edgeMiles} miles past the city limit, so a walk may cross a suburban bridge.`,
+    `Stairs hardly change the picture, but they change some crossings. Without stairs, ${d26Mi(d26q.stepFreeMiles)} of the ${Math.round(d26.miles)} take a longer way, by up to ${d26Mi(d26q.stepFreeMax)}. Slopes and the condition of the sidewalks are not measured.`,
+    'A smoothed shape. The ribbon runs square to the river’s general direction, its width lightly smoothed, so a pinch may look softer than it is and a bend may overlap itself. Each number comes from the walks, not from the drawing. The Des Plaines River and other water outside the city are drawn but not measured.',
+  ],
+};
+// the plate's one paragraph on the numbered places
+const d26Plate = `At the numbered places one footbridge would bring the other bank a quarter mile closer, or more, for the most people: about ${hundreds(d26One.gainers)} on the Main Stem ${d26Between(d26One)}, about ${hundreds(d26Two.gainers)} on the South Branch ${d26Between(d26Two)}.`;
+d26Story.sections = [['Background', d26Story.background], ['Findings', d26Story.findings, true], ['The possible', d26Story.possible], ['What the map cannot see', d26Story.limits]];
+
 export const plates = {
   1: {
     file: 'day01-the-doors',
@@ -1699,6 +1746,33 @@ export const plates = {
           const closed = t.scars.reduce((n, [x, y]) => n + Math.max(0, Math.min(y, b - 1) - Math.max(x, a) + 1), 0);
           return [t.name, t.lines.join(' '), t.ada ? 'yes' : 'no', 2001 + k + (b - a < 12 ? ` (Jan–${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][b - a - 1]})` : ''), t.m.slice(a, b).reduce((x, y) => x + y, 0), closed];
         }).filter(Boolean)),
+      ]),
+  },
+  26: {
+    file: 'day26-as-wide-as-the-walk',
+    render: (o) => renderDay26({ ...day26Data, findings: [d26Story.findings[1], d26Story.findings[2], d26Story.findings[4], d26Plate], boundary: cityBoundary.rings }, o), // the headline is the plate's finding note
+    subtitle: 'How far is it to the other side? Chicago’s rivers, drawn as wide as the walk from one bank to the other.',
+    finding: day26Data.finding,
+    story: d26Story,
+    ledger: [
+      ['Water', `© OpenStreetMap contributors (ODbL), Geofabrik extract of Illinois, ${d26Date(day26Data.osm.date)}: the Chicago River and its branches, the North Shore Channel, the Sanitary and Ship Canal and the Calumet River inside the city, ${Math.round(d26.miles)} miles, sampled every ${day26Data.step} meters (${fmt(d26q.samples)} points).`, 'https://www.openstreetmap.org/copyright'],
+      ['Walk', `From the same extract. Unlike Plate III’s network, this one keeps paths shared by people walking and biking, and streets whose sidewalks are drawn separately; it leaves out the Harbor Lock’s gates. It runs ${d26q.edgeMiles} miles past the city limit. Bank to bank: the nearest street on each side, within 60 degrees of straight across, no river between; bridges, tunnels and lower levels are not ends. At the median the walk is ${d26q.detour} times the straight line between its ends.`],
+      ['Width', 'Half the walk on each side, at the scale of the map, square to the river’s general direction, lightly smoothed.'],
+      ['Crossings', `${d26q.crossings} places in the city where a walkway crosses these rivers; walkways within 45 meters of each other count as one. A stretch is the river between two crossings.`],
+      ['Closed', [[`Lake Street, until ${d26Lake.until}`, d26Lake.url], [`Chicago Avenue, until ${d26Chi.until}`, d26Chi.url], ['Cortland Street, open on foot', 'https://www.fox32chicago.com/news/chicagos-cortland-street-bridge-faces-years-long-closure-repairs']]],
+      ['People', '2020 Census, Redistricting Data (P.L. 94-171): blocks within a straight half mile of the river, each with the walk at its nearest point.', 'https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html'],
+      ['Footbridges', 'Tried one at a time every 200 meters, straight across from street to street; ranked by the residents whose walk across falls by a quarter mile or more. The best place on each stretch is kept.'],
+      ['Grid', GRID_NOTE],
+      ['Limits', `City of Chicago, ${cityBoundary.source} · ${cityBoundary.dataset_id} · pulled ${cityBoundary.pulled}`, cityBoundary.url],
+    ],
+    page: {
+      chart: { title: D26_CHART_TITLE, note: D26_CHART_NOTE },
+      inset: { title: D26_INSET },
+    },
+    csv: () =>
+      csv([
+        ['river', 'stretch', 'miles_along_river', 'x_miles_east', 'y_miles_north', 'walk_across_miles'],
+        ...day26Data.samples.map(([r, s, x, y, w, , i]) => [d26R[r].label, d26Name(d26St[i]), s, x, y, w]),
       ]),
   },
 };
