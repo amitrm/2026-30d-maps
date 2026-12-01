@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "day": 5,
- "generated": "2026-11-06T00:48:16+00:00",
+ "generated": "2026-12-01T05:02:16+00:00",
  "asOf": "2026-11-05",
  "finding": "At 2,711 of the 2,884 signalized crossings mapped here, the only way to know when to walk is to see the signal. Half of the roughly 69,000 Chicagoans with a vision difficulty live about a mile or more on foot from a crossing that does not depend on sight.",
  "ledger": {
@@ -43,23 +43,23 @@
   "stationsNoSignal": 23,
   "accessible": 97,
   "accessibleSeenOnly": 85,
-  "nearStations": 180,
+  "nearStations": 184,
   "nearStationsAps": 19,
-  "priority": 1330,
+  "priority": 1336,
   "priorityAps": 100,
   "priorityByKind": {
-   "cta": 180,
-   "metra": 66,
+   "cta": 184,
+   "metra": 67,
    "pace": 12,
-   "transfer": 1122,
-   "underL": 342
+   "transfer": 1127,
+   "underL": 346
   },
   "otherAps": 73,
-  "other": 1554,
+  "other": 1548,
   "vision": 68951,
-  "visionFar": 67841,
-  "visionFarShare": 0.983895197028403,
-  "visionMedianM": 1648,
+  "visionFar": 67822,
+  "visionFarShare": 0.9836180456170047,
+  "visionMedianM": 1639,
   "byYear": {
    "2004": 1,
    "2006": 1,
@@ -2886,7 +2886,7 @@
    "y": -6037,
    "aps": false,
    "priority": true,
-   "nearStation": false,
+   "nearStation": true,
    "added": false
   },
   {
@@ -3356,7 +3356,7 @@
    "y": -5241,
    "aps": false,
    "priority": true,
-   "nearStation": false,
+   "nearStation": true,
    "added": false
   },
   {
@@ -5143,7 +5143,7 @@
    "x": -3560,
    "y": -8171,
    "aps": false,
-   "priority": false,
+   "priority": true,
    "nearStation": false,
    "added": false
   },
@@ -12675,7 +12675,7 @@
    "x": -200,
    "y": 753,
    "aps": false,
-   "priority": false,
+   "priority": true,
    "nearStation": false,
    "added": false
   },
@@ -13953,7 +13953,7 @@
    "x": -803,
    "y": -124,
    "aps": false,
-   "priority": false,
+   "priority": true,
    "nearStation": false,
    "added": false
   },
@@ -14265,7 +14265,7 @@
    "x": -1802,
    "y": -652,
    "aps": false,
-   "priority": false,
+   "priority": true,
    "nearStation": false,
    "added": false
   },
@@ -14896,7 +14896,7 @@
    "y": -319,
    "aps": false,
    "priority": true,
-   "nearStation": false,
+   "nearStation": true,
    "added": false
   },
   {
@@ -17473,8 +17473,8 @@
    "x": -3228,
    "y": 45,
    "aps": false,
-   "priority": false,
-   "nearStation": false,
+   "priority": true,
+   "nearStation": true,
    "added": false
   },
   {
@@ -18655,7 +18655,7 @@
    "x": -1739,
    "y": 6011,
    "aps": false,
-   "priority": false,
+   "priority": true,
    "nearStation": false,
    "added": false
   },
@@ -20085,7 +20085,7 @@
    "x": -166,
    "y": 2434,
    "aps": false,
-   "priority": true,
+   "priority": false,
    "nearStation": false,
    "added": false
   },
@@ -20093,7 +20093,7 @@
    "x": -118,
    "y": 2446,
    "aps": false,
-   "priority": false,
+   "priority": true,
    "nearStation": false,
    "added": false
   },
@@ -23535,7 +23535,7 @@
    "class": "outside",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 2132
+   "toAps": 2108
   },
   {
    "id": "40020",
@@ -23551,7 +23551,7 @@
    "class": "outside",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 4101
+   "toAps": 4090
   },
   {
    "id": "40030",
@@ -23567,7 +23567,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 1888
+   "toAps": 1883
   },
   {
    "id": "40040",
@@ -23584,9 +23584,9 @@
    "y": -270.7,
    "inCity": true,
    "class": "seen",
-   "signals": 3,
+   "signals": 4,
    "apsSignals": 0,
-   "toAps": 459
+   "toAps": 438
   },
   {
    "id": "40050",
@@ -23698,7 +23698,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 2859
+   "toAps": 2801
   },
   {
    "id": "40130",
@@ -23730,7 +23730,7 @@
    "class": "outside",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 7938
+   "toAps": 7913
   },
   {
    "id": "40150",
@@ -23765,7 +23765,7 @@
    "class": "seen",
    "signals": 5,
    "apsSignals": 0,
-   "toAps": 457
+   "toAps": 447
   },
   {
    "id": "40170",
@@ -23798,7 +23798,7 @@
    "class": "outside",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 3127
+   "toAps": 3122
   },
   {
    "id": "40190",
@@ -23814,7 +23814,7 @@
    "class": "seen",
    "signals": 2,
    "apsSignals": 0,
-   "toAps": 1627
+   "toAps": 1547
   },
   {
    "id": "40210",
@@ -23830,7 +23830,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 1128
+   "toAps": 1126
   },
   {
    "id": "40220",
@@ -23846,7 +23846,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 1348
+   "toAps": 1332
   },
   {
    "id": "40230",
@@ -23862,7 +23862,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 1159
+   "toAps": 1134
   },
   {
    "id": "40240",
@@ -23878,7 +23878,7 @@
    "class": "seen",
    "signals": 2,
    "apsSignals": 0,
-   "toAps": 3283
+   "toAps": 3239
   },
   {
    "id": "40250",
@@ -23894,7 +23894,7 @@
    "class": "seen",
    "signals": 2,
    "apsSignals": 0,
-   "toAps": 2582
+   "toAps": 2581
   },
   {
    "id": "40260",
@@ -23912,7 +23912,7 @@
    "y": 207.1,
    "inCity": true,
    "class": "aps",
-   "signals": 3,
+   "signals": 4,
    "apsSignals": 1,
    "toAps": 151
   },
@@ -23962,7 +23962,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 1316
+   "toAps": 1315
   },
   {
    "id": "40300",
@@ -23994,7 +23994,7 @@
    "class": "aps",
    "signals": 2,
    "apsSignals": 1,
-   "toAps": 173
+   "toAps": 157
   },
   {
    "id": "40320",
@@ -24010,7 +24010,7 @@
    "class": "seen",
    "signals": 3,
    "apsSignals": 0,
-   "toAps": 1151
+   "toAps": 1073
   },
   {
    "id": "40330",
@@ -24026,7 +24026,7 @@
    "class": "seen",
    "signals": 5,
    "apsSignals": 0,
-   "toAps": 494
+   "toAps": 486
   },
   {
    "id": "40340",
@@ -24127,7 +24127,7 @@
    "class": "outside",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 6954
+   "toAps": 6951
   },
   {
    "id": "40400",
@@ -24159,7 +24159,7 @@
    "class": "outside",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 2970
+   "toAps": 2965
   },
   {
    "id": "40430",
@@ -24175,7 +24175,7 @@
    "class": "seen",
    "signals": 2,
    "apsSignals": 0,
-   "toAps": 517
+   "toAps": 485
   },
   {
    "id": "40440",
@@ -24207,7 +24207,7 @@
    "class": "seen",
    "signals": 2,
    "apsSignals": 0,
-   "toAps": 2654
+   "toAps": 2652
   },
   {
    "id": "40460",
@@ -24224,7 +24224,7 @@
    "class": "seen",
    "signals": 4,
    "apsSignals": 0,
-   "toAps": 518
+   "toAps": 495
   },
   {
    "id": "40470",
@@ -24288,7 +24288,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 1050
+   "toAps": 1026
   },
   {
    "id": "40520",
@@ -24321,7 +24321,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 1001
+   "toAps": 995
   },
   {
    "id": "40540",
@@ -24370,7 +24370,7 @@
    "class": "seen",
    "signals": 5,
    "apsSignals": 0,
-   "toAps": 315
+   "toAps": 298
   },
   {
    "id": "40570",
@@ -24386,7 +24386,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 1072
+   "toAps": 1071
   },
   {
    "id": "40580",
@@ -24402,7 +24402,7 @@
    "class": "outside",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 3943
+   "toAps": 3888
   },
   {
    "id": "40590",
@@ -24418,7 +24418,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 1837
+   "toAps": 1803
   },
   {
    "id": "40600",
@@ -24450,7 +24450,7 @@
    "class": "outside",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 913
+   "toAps": 899
   },
   {
    "id": "40630",
@@ -24466,7 +24466,7 @@
    "class": "seen",
    "signals": 4,
    "apsSignals": 0,
-   "toAps": 836
+   "toAps": 782
   },
   {
    "id": "40650",
@@ -24515,7 +24515,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 2092
+   "toAps": 2039
   },
   {
    "id": "40680",
@@ -24584,7 +24584,7 @@
    "class": "seen",
    "signals": 2,
    "apsSignals": 0,
-   "toAps": 389
+   "toAps": 364
   },
   {
    "id": "40720",
@@ -24600,7 +24600,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 1626
+   "toAps": 1625
   },
   {
    "id": "40730",
@@ -24651,7 +24651,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 1637
+   "toAps": 1611
   },
   {
    "id": "40760",
@@ -24667,7 +24667,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 649
+   "toAps": 621
   },
   {
    "id": "40770",
@@ -24683,7 +24683,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 570
+   "toAps": 569
   },
   {
    "id": "40780",
@@ -24699,7 +24699,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 2867
+   "toAps": 2784
   },
   {
    "id": "40790",
@@ -24732,7 +24732,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 942
+   "toAps": 928
   },
   {
    "id": "40810",
@@ -24764,7 +24764,7 @@
    "class": "outside",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 3324
+   "toAps": 2707
   },
   {
    "id": "40830",
@@ -24780,7 +24780,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 1128
+   "toAps": 1111
   },
   {
    "id": "40840",
@@ -24813,7 +24813,7 @@
    "y": -424.9,
    "inCity": true,
    "class": "aps",
-   "signals": 4,
+   "signals": 5,
    "apsSignals": 1,
    "toAps": 181
   },
@@ -24831,7 +24831,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 1355
+   "toAps": 1352
   },
   {
    "id": "40880",
@@ -24847,7 +24847,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 374
+   "toAps": 359
   },
   {
    "id": "40890",
@@ -24863,7 +24863,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 9311
+   "toAps": 8501
   },
   {
    "id": "40900",
@@ -24881,7 +24881,7 @@
    "class": "seen",
    "signals": 2,
    "apsSignals": 0,
-   "toAps": 661
+   "toAps": 646
   },
   {
    "id": "40910",
@@ -24895,9 +24895,9 @@
    "y": -6004.3,
    "inCity": true,
    "class": "seen",
-   "signals": 1,
+   "signals": 2,
    "apsSignals": 0,
-   "toAps": 2529
+   "toAps": 2511
   },
   {
    "id": "40920",
@@ -24913,7 +24913,7 @@
    "class": "seen",
    "signals": 2,
    "apsSignals": 0,
-   "toAps": 3171
+   "toAps": 3138
   },
   {
    "id": "40930",
@@ -24929,7 +24929,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 1660
+   "toAps": 1653
   },
   {
    "id": "40940",
@@ -24945,7 +24945,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 2932
+   "toAps": 2930
   },
   {
    "id": "40960",
@@ -24977,7 +24977,7 @@
    "class": "seen",
    "signals": 3,
    "apsSignals": 0,
-   "toAps": 3550
+   "toAps": 3549
   },
   {
    "id": "40980",
@@ -24993,7 +24993,7 @@
    "class": "outside",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 4436
+   "toAps": 4431
   },
   {
    "id": "40990",
@@ -25009,7 +25009,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 3412
+   "toAps": 3403
   },
   {
    "id": "41000",
@@ -25041,7 +25041,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 600
+   "toAps": 597
   },
   {
    "id": "41020",
@@ -25073,7 +25073,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 427
+   "toAps": 425
   },
   {
    "id": "41040",
@@ -25089,7 +25089,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 2333
+   "toAps": 2326
   },
   {
    "id": "41050",
@@ -25121,7 +25121,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 2022
+   "toAps": 2001
   },
   {
    "id": "41070",
@@ -25135,9 +25135,9 @@
    "y": 128.8,
    "inCity": true,
    "class": "seen",
-   "signals": 1,
+   "signals": 2,
    "apsSignals": 0,
-   "toAps": 2085
+   "toAps": 2075
   },
   {
    "id": "41080",
@@ -25153,7 +25153,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 1395
+   "toAps": 1391
   },
   {
    "id": "41090",
@@ -25169,7 +25169,7 @@
    "class": "seen",
    "signals": 5,
    "apsSignals": 0,
-   "toAps": 298
+   "toAps": 297
   },
   {
    "id": "41120",
@@ -25201,7 +25201,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 370
+   "toAps": 352
   },
   {
    "id": "41140",
@@ -25217,7 +25217,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 2466
+   "toAps": 2464
   },
   {
    "id": "41150",
@@ -25250,7 +25250,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 363
+   "toAps": 357
   },
   {
    "id": "41170",
@@ -25264,9 +25264,9 @@
    "y": -5182.1,
    "inCity": true,
    "class": "seen",
-   "signals": 1,
+   "signals": 2,
    "apsSignals": 0,
-   "toAps": 947
+   "toAps": 923
   },
   {
    "id": "41180",
@@ -25282,7 +25282,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 1971
+   "toAps": 1968
   },
   {
    "id": "41190",
@@ -25298,7 +25298,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 917
+   "toAps": 883
   },
   {
    "id": "41200",
@@ -25331,7 +25331,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 693
+   "toAps": 690
   },
   {
    "id": "41220",
@@ -25381,7 +25381,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 1636
+   "toAps": 1464
   },
   {
    "id": "41250",
@@ -25445,7 +25445,7 @@
    "class": "none",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 1681
+   "toAps": 1612
   },
   {
    "id": "41290",
@@ -25511,7 +25511,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 301
+   "toAps": 284
   },
   {
    "id": "41330",
@@ -25543,7 +25543,7 @@
    "class": "seen",
    "signals": 4,
    "apsSignals": 0,
-   "toAps": 381
+   "toAps": 372
   },
   {
    "id": "41350",
@@ -25559,7 +25559,7 @@
    "class": "outside",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 1593
+   "toAps": 1579
   },
   {
    "id": "41360",
@@ -25575,7 +25575,7 @@
    "class": "seen",
    "signals": 2,
    "apsSignals": 0,
-   "toAps": 1503
+   "toAps": 1492
   },
   {
    "id": "41380",
@@ -25625,7 +25625,7 @@
    "class": "seen",
    "signals": 3,
    "apsSignals": 0,
-   "toAps": 1000
+   "toAps": 965
   },
   {
    "id": "41420",
@@ -25657,7 +25657,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 2405
+   "toAps": 2374
   },
   {
    "id": "41440",
@@ -25705,7 +25705,7 @@
    "class": "aps",
    "signals": 2,
    "apsSignals": 1,
-   "toAps": 144
+   "toAps": 138
   },
   {
    "id": "41480",
@@ -25753,7 +25753,7 @@
    "class": "seen",
    "signals": 2,
    "apsSignals": 0,
-   "toAps": 766
+   "toAps": 764
   },
   {
    "id": "41510",
@@ -25770,7 +25770,7 @@
    "class": "seen",
    "signals": 2,
    "apsSignals": 0,
-   "toAps": 889
+   "toAps": 887
   },
   {
    "id": "41660",
@@ -25786,7 +25786,7 @@
    "class": "seen",
    "signals": 4,
    "apsSignals": 0,
-   "toAps": 240
+   "toAps": 219
   },
   {
    "id": "41670",
@@ -25818,7 +25818,7 @@
    "class": "outside",
    "signals": 0,
    "apsSignals": 0,
-   "toAps": 4867
+   "toAps": 4614
   },
   {
    "id": "41690",
@@ -25834,7 +25834,7 @@
    "class": "seen",
    "signals": 2,
    "apsSignals": 0,
-   "toAps": 551
+   "toAps": 524
   },
   {
    "id": "41700",
@@ -25870,7 +25870,7 @@
    "class": "seen",
    "signals": 1,
    "apsSignals": 0,
-   "toAps": 681
+   "toAps": 663
   }
  ],
  "byLine": [
