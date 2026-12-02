@@ -66,6 +66,8 @@ import { renderDay24, stationsOf as d24StationsOf, CHART_TITLE as D24_CHART_TITL
 import day25Data from '../../days/day25-is-this-a-map/output/plate.json';
 import { renderDay25, stationsOf as d25StationsOf, CHART_TITLE as D25_CHART_TITLE, CHART_NOTE as D25_CHART_NOTE, INSET_TITLE as D25_INSET, monthName as d25Month, span as d25Span } from './day25.js';
 import day26Data from '../../days/day26-water/output/plate.json';
+import day27Data from '../../days/day27-new-tool/output/plate.json';
+import { renderDay27, streetName as d27Street, CHART_TITLE as D27_CHART_TITLE, CHART_NOTE as D27_CHART_NOTE, INSET_TITLE as D27_INSET, INSET_NOTE as D27_INSET_NOTE, longDate as d27Date } from './day27.js';
 import { renderDay26, stretchesOf as d26StretchesOf, stretchName as d26Name, CHART_TITLE as D26_CHART_TITLE, CHART_NOTE as D26_CHART_NOTE, INSET_TITLE as D26_INSET, longDate as d26Date } from './day26.js';
 import { renderDay07, CHART_NOTE as D7_CHART_NOTE, chartTitle as d7ChartTitle, insetTitle as d7InsetTitle, clock as d7Clock, dayLong as d7Day, hundreds as d7Hundreds, sortOutages as d7Sort } from './day07.js';
 
@@ -1017,6 +1019,40 @@ const d26Story = {
 const d26Plate = `At the numbered places one footbridge would bring the other bank a quarter mile closer, or more, for the most people: about ${hundreds(d26One.gainers)} on the Main Stem ${d26Between(d26One)}, about ${hundreds(d26Two.gainers)} on the South Branch ${d26Between(d26Two)}.`;
 d26Story.sections = [['Background', d26Story.background], ['Findings', d26Story.findings, true], ['The possible', d26Story.possible], ['What the map cannot see', d26Story.limits]];
 
+// Every number below is computed from the plotted data (days/day27-new-tool/output/plate.json).
+const d27 = day27Data.summary;
+const d27q = day27Data.qa;
+const d27Far = day27Data.far.slice(0, 10);
+const d27Short = (r) => d27Street(r.name).replace(/ (Avenue|Street|Road)$/, '');
+const d27Busy = d27Far.filter((r) => r.rank && r.rank <= 10);
+const d27None = d27Far.filter((r) => !r.route);
+const d27Loop = day27Data.food.find((r) => r.name === 'Loop');
+const d27Range = (a) => `${pct(a[0])} to ${pct(a[1])}`;
+const d27Story = {
+  background: [
+    'A slime mold, Physarum polycephalum, feeds by spreading over everything near it, then pulls back into the few tubes that carry food between its meals. In 2010 Atsushi Tero and colleagues set oat flakes where the cities around Tokyo lie. The mold grew a network much like Tokyo’s railways, and they wrote the rule it follows as a few equations.',
+    `That rule is the new tool on this plate. Each of Chicago’s ${d27.areas} community areas is a piece of food as large as its residents and its jobs: about ${thousands(d27.residents)} residents and ${thousands(d27.jobs)} jobs in all. Tubes may grow only along the city’s ${fmt(d27q.graphMi)} miles of arterial streets, the half-mile grid. Pieces of food are paired at random and flow is pushed between them; a tube that carries flow grows thicker, and the others shrink away.`,
+    `One run depends on chance and on the settings, so the model ran ${d27q.runs} times: three settings from the paper, food weighted by size or all equal, eight random starts each. The map draws how often each street kept its tube. Hover a street for its count, a circle for its residents and jobs, or a row of the chart to find its street on the map.`,
+  ],
+  findings: [
+    day27Data.finding,
+    `About ${Math.round(d27.mostMi / 10) * 10} miles of street keep a tube in half the runs or more. Of the ‘L’s ${Math.round(d27.trackMi)} miles of track, ${pct(d27.lSpoke)} run toward State & Madison, within 45 degrees. Of the mold’s streets, ${pct(d27.moldSpoke)} do; the rest run across town. In each of the six settings the share stays between ${pct(d27q.spokeRange[0])} and ${pct(d27q.spokeRange[1])}.`,
+    `Only ${pct(d27.nearL)} of the mold’s streets lie within a quarter mile of ‘L’ track. ${Math.round(d27.farMi)} miles are more than half a mile from any station. The longest of those are on ${list(d27Far.slice(0, 4).map(d27Short))}.`,
+    `A bus already runs along ${pct(d27.farBus)} of those miles. ${list(d27Busy.map((r) => `${d27Short(r)} (bus ${r.route}, about ${thousands(r.riders)} riders a weekday)`))} are among CTA’s ten busiest routes. ${d27None.length ? `${list(d27None.map(d27Short))} ${d27None.length > 1 ? 'have' : 'has'} no bus along most of the mold’s stretch.` : ''}`,
+    `About ${thousands(d27.alongMoldFarL)} Chicagoans live within a quarter mile of the mold’s streets and more than half a mile from an ‘L’ station; about ${thousands(d27.ambAlongMoldFarL)} of them have difficulty walking (an estimate).`,
+  ],
+  possible: [
+    `The ‘L’ is a star around the Loop, and the Loop is where the jobs are: ${share(d27Loop.jobs / d27.jobs).replace(/^./, (c) => c.toLowerCase())} of the city’s jobs are in that one community area. Fed the same city, the mold keeps its tubes to the Loop and adds what the star lacks, the streets that join one side of the city to another without going through it.`,
+    'Chicago has grown those streets already, out of buses. A web of buses works as a web only when the buses come often and do not sit in traffic; that is what Better Streets for Buses, published by CTA and the Chicago Department of Transportation in 2023, sets out to do (Plate II).',
+  ],
+  limits: [
+    'A model of a mold, not a plan. It knows where people live and work and which streets are arterials. It does not know what a line costs, who owns the land, how people travel today or where they want to go.',
+    `The settings matter. The setting that matched Tokyo keeps about ${d27q.mostMiRange[1]} miles of street in half its runs, the typical one about ${d27q.mostMiRange[0]}. The plate counts all ${d27q.runs} runs together; the share pointing toward the Loop barely moves (${d27Range(d27q.spokeRange)}).`,
+    `Food sits at the center of each community area’s residents and jobs, moved to the nearest arterial corner (half are within ${d27q.snapMedianMi.toFixed(2)} mile; O’Hare’s is ${d27q.snapMaxMi.toFixed(2)} mile away). Distances to stations are straight lines, not walks.`,
+  ],
+};
+d27Story.sections = [['Background', d27Story.background], ['Findings', d27Story.findings, true], ['The possible', d27Story.possible], ['What the map cannot see', d27Story.limits]];
+
 export const plates = {
   1: {
     file: 'day01-the-doors',
@@ -1773,6 +1809,32 @@ export const plates = {
       csv([
         ['river', 'stretch', 'miles_along_river', 'x_miles_east', 'y_miles_north', 'walk_across_miles'],
         ...day26Data.samples.map(([r, s, x, y, w, , i]) => [d26R[r].label, d26Name(d26St[i]), s, x, y, w]),
+      ]),
+  },
+  27: {
+    file: 'day27-what-the-slime-mold-would-build',
+    render: (o) => renderDay27({ ...day27Data, findings: [d27Story.findings[1], d27Story.findings[3]], boundary: cityBoundary.rings }, o), // the headline is the plate's finding note
+    subtitle: 'A slime-mold model, fed with where Chicagoans live and work, grows a web along the streets. The ‘L’ is a star.',
+    finding: day27Data.finding,
+    story: d27Story,
+    ledger: [
+      ['Model', `Tero A. et al., Rules for Biologically Inspired Adaptive Network Design, Science 327:439 (2010). Tubes adapt as dD/dt = f(|Q|) − D, f(Q) = Q^γ / (1 + Q^γ). Settings (I0, γ): ${Object.values(day27Data.settings).map((v) => `${v.I0}, ${v.gamma}`).join('; ')}; food weighted by residents and jobs, or all equal; 8 random seeds; ${d27q.steps} steps of ${d27q.pairs} random pairs. A tube is kept above ${Math.round(d27q.keep * 100)}% of the run’s thickest.`, day27Data.sources.paper],
+      ['Streets', `© OpenStreetMap contributors (ODbL), Geofabrik extract of Illinois, ${d27Date(day27Data.osm.date)}: primary, secondary, tertiary and trunk roads and their links, to a quarter mile past the city limit; ${fmt(d27q.corners)} corners, ${fmt(d27q.graphMi)} miles.`, 'https://www.openstreetmap.org/copyright'],
+      ['Food', 'Chicago Data Portal, Boundaries – Community Areas (igwz-8jzy); 2020 Census blocks (P.L. 94-171) for residents; LEHD LODES 8, 2023, all jobs by workplace block.', day27Data.sources.areas],
+      ['‘L’', 'CTA GTFS track and the 143 open stations, as on Plate XXIV. Toward State & Madison: a mile of track or street within 45 degrees of the line to it.'],
+      ['Bus', `CTA routes and weekday riders, ${day27Data.busWindow.join(' to ')}, as on Plate II. A route runs along a street where its path lies within about 300 feet for most of a segment and runs the same way.`, day27Data.sources.bus],
+      ['People', '2020 Census blocks within a quarter mile of a street the mold keeps in half the runs, more than half a mile (straight line) from any ‘L’ station; ambulatory difficulty from ACS 2020–2024 (B18105), allocated to blocks.'],
+      ['Grid', GRID_NOTE],
+      ['Limits', `City of Chicago, ${cityBoundary.source} · ${cityBoundary.dataset_id} · pulled ${cityBoundary.pulled}`, cityBoundary.url],
+    ],
+    page: {
+      chart: { title: D27_CHART_TITLE, note: D27_CHART_NOTE },
+      inset: { title: D27_INSET, note: D27_INSET_NOTE, frame: false },
+    },
+    csv: () =>
+      csv([
+        ['street', 'runs_keeping_a_tube_of_48', 'path_miles_x_y'],
+        ...day27Data.streets.filter(([, f]) => f > 0).map(([p, f, nm]) => [nm, Math.round(f * 48), p.join(' ')]),
       ]),
   },
 };
