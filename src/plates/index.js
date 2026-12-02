@@ -67,6 +67,8 @@ import day25Data from '../../days/day25-is-this-a-map/output/plate.json';
 import { renderDay25, stationsOf as d25StationsOf, CHART_TITLE as D25_CHART_TITLE, CHART_NOTE as D25_CHART_NOTE, INSET_TITLE as D25_INSET, monthName as d25Month, span as d25Span } from './day25.js';
 import day26Data from '../../days/day26-water/output/plate.json';
 import { renderDay26, stretchesOf as d26StretchesOf, stretchName as d26Name, CHART_TITLE as D26_CHART_TITLE, CHART_NOTE as D26_CHART_NOTE, INSET_TITLE as D26_INSET, longDate as d26Date } from './day26.js';
+import day29Data from '../../days/day29-raster/output/plate.json';
+import { renderDay29, squaresOf as d29SquaresOf, CHART_TITLE as D29_CHART_TITLE, CHART_NOTE as D29_CHART_NOTE, INSET_TITLE as D29_INSET } from './day29.js';
 import { renderDay07, CHART_NOTE as D7_CHART_NOTE, chartTitle as d7ChartTitle, insetTitle as d7InsetTitle, clock as d7Clock, dayLong as d7Day, hundreds as d7Hundreds, sortOutages as d7Sort } from './day07.js';
 
 // Grid ledger row, every map plate. South of Roosevelt the numbers are not 800 a mile (Plate XXII).
@@ -1017,6 +1019,42 @@ const d26Story = {
 const d26Plate = `At the numbered places one footbridge would bring the other bank a quarter mile closer, or more, for the most people: about ${hundreds(d26One.gainers)} on the Main Stem ${d26Between(d26One)}, about ${hundreds(d26Two.gainers)} on the South Branch ${d26Between(d26Two)}.`;
 d26Story.sections = [['Background', d26Story.background], ['Findings', d26Story.findings, true], ['The possible', d26Story.possible], ['What the map cannot see', d26Story.limits]];
 
+// Every number below is computed from the plotted data (days/day29-raster/output/plate.json).
+const d29 = day29Data.summary;
+const d29Cls = day29Data.classes;
+const d29Hot = d29Cls.at(-1), d29Cool = d29Cls[0];
+const d29Side = Object.fromEntries(day29Data.sides.map((r) => [r.side, r]));
+const d29SW = d29Side['Southwest Side'], d29C = d29Side.Central;
+const d29Deg = (v) => `${Math.round(v)} °F`;
+const d29Cas = day29Data.cas;
+const d29Win = day29Data.windows;
+const d29Months = (iso) => { const [y, m] = iso.split('-').map(Number); return `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`; };
+const d29Story = {
+  background: [
+    `Landsat 8 and 9 pass over Chicago at about 11:30 in the morning and measure the temperature of whatever they see: roofs, pavement, lawns, trees and water. This plate takes every summer morning from 2024 to 2026 when the sky over the city was clear, ${d29.mornings} of them, and keeps the middle value for each spot, so no single heat wave decides the map.`,
+    `A raster is a grid of pixels. Here the grid is Chicago’s own: one square per sixteenth of a mile, sixteen to the mile, fifty address numbers on a side. That is about the size of the satellite’s thermal pixel, so the map claims no finer detail than the sensor sees.`,
+    `Heat makes a mile longer for anyone who cannot walk fast, stand for long or stop in the shade. The map marks the ‘L’ stations a rider using a wheelchair can use, and counts how far the people on the hottest ground walk to reach one. Hover a square for its quarter mile, a station for the people it serves, or a row of the chart to show only its ground.`,
+  ],
+  findings: [
+    day29Data.finding,
+    `The ground is not one temperature. Half of the city’s squares are ${d29Deg(d29.squareMedian)} or cooler, but they range from about ${d29Deg(d29.p5)} in the coolest twentieth to ${d29Deg(d29.p95)} in the hottest. Parks, the lakefront and streets lined with trees are cool; rail yards, warehouses, parking lots and the airports are hot.`,
+    `The Southwest Side is hottest: half of its residents live on ground of ${d29Deg(d29SW.median)} or more, and ${pct(d29SW.hot)} on ${day29Data.classesF.at(-1)} °F or more. Downtown, half live on ground of ${d29Deg(d29C.median)} or less. The hottest community areas are ${list(d29Cas.slice(-3).reverse().map((c) => c.name))}; the coolest ${list(d29Cas.slice(0, 3).map((c) => c.name))}.`,
+    `About ${thousands(d29Hot.pop)} Chicagoans, ${pct(d29Hot.pop / d29.pop)}, live on ground of ${day29Data.classesF.at(-1)} °F or more. ${pct(d29Hot.near)} of them live within a step-free half-mile walk of an accessible station, and half walk ${d29Hot.walk.toFixed(1)} miles or more to reach one. On ground under ${day29Data.classesF[0]} °F, ${pct(d29Cool.near)} live that close, and half walk ${d29Cool.walk.toFixed(1)} miles or less.`,
+    `The inset puts one mile beside another. Around ${d29Win.clearing.place} in ${d29Win.clearing.name} the ground averages ${d29Deg(d29Win.clearing.mean)}, and none of its ${hundreds(d29Win.clearing.b_pop)} residents has a step-free half-mile walk to a station. Around ${d29Win.rogers.place} in ${d29Win.rogers.name}, beside the lake, it averages ${d29Deg(d29Win.rogers.mean)}.`,
+  ],
+  possible: [
+    `Shade is something a city can plant. Where trees and grass cover most of a pixel, the ground was ${d29Deg(day29Data.green.leafy)} at the median; where there is almost no green, ${d29Deg(day29Data.green.bare)}. A street of trees on the way to a station makes the same mile cooler.`,
+    `The hottest ground and the longest walks meet on the Southwest and Northwest Sides. There, shade on the walk, shelter at the stop and an accessible station closer to home would each shorten the mile.`,
+  ],
+  limits: [
+    `The ground, not the air. The satellite measures the surface of roofs, pavement and grass, which in the sun runs hotter than the air a person breathes. Air temperature and humidity are what a body feels.`,
+    `One moment of the day. Landsat passes at about 11:30 a.m. The afternoon is hotter, and paved ground gives its heat back at night. The map is the middle of ${d29.mornings} clear mornings, not the worst day of a heat wave.`,
+    `Shade smaller than a pixel. An awning, a viaduct or a single tree over a bus stop is too small for a square of a sixteenth of a mile.`,
+    `The thermal band is sensed at 100 meters and delivered at 30; a few bright roofs downtown are flagged as cloud on most mornings and left out (${day29Data.qa.clearPerPixel.fewerThan5} pixels). The O’Hare station, under the terminal, is not joined to the walk network.`,
+  ],
+};
+d29Story.sections = [['Background', d29Story.background], ['Findings', d29Story.findings, true], ['The possible', d29Story.possible], ['What the map cannot see', d29Story.limits]];
+
 export const plates = {
   1: {
     file: 'day01-the-doors',
@@ -1773,6 +1811,32 @@ export const plates = {
       csv([
         ['river', 'stretch', 'miles_along_river', 'x_miles_east', 'y_miles_north', 'walk_across_miles'],
         ...day26Data.samples.map(([r, s, x, y, w, , i]) => [d26R[r].label, d26Name(d26St[i]), s, x, y, w]),
+      ]),
+  },
+  29: {
+    file: 'day29-hot-ground-long-walk',
+    render: (o) => renderDay29({ ...day29Data, findings: [d29Story.findings[2], d29Story.findings[3]], boundary: cityBoundary.rings }, o), // the headline is the plate's finding note
+    subtitle: 'Where is the ground hottest on a summer morning, and how far do the people who live there walk to a step-free station?',
+    finding: day29Data.finding,
+    story: d29Story,
+    ledger: [
+      ['Ground', `USGS Landsat 8 and 9, Collection 2 Level-2 surface temperature (band 10), from Microsoft Planetary Computer: every scene from June to August, ${d29Months(d29.first).split(' ')[1]}–${d29Months(d29.last).split(' ')[1]}, with at least 70% of the city seen clear after the cloud, shadow and snow mask (QA_PIXEL): ${d29.mornings} of ${d29.morningsAll} mornings, ${d29Months(d29.first)} to ${d29Months(d29.last)}, about 11:30 a.m. The median of those mornings for each 30-meter pixel.`, [['USGS Collection 2 Level-2', day29Data.landsat.url], ['Planetary Computer', 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2']]],
+      ['Squares', `A sixteenth of a mile on the address grid (fifty address numbers), the mean of the 30-meter pixels inside the city; ${fmt(d29.squares)} squares. Ten bands of 2 °F. The thermal sensor’s own pixel is 100 meters.`],
+      ['Walk', `Step-free walk along streets and paths (no stairs, no ways tagged wheelchair=no), © OpenStreetMap contributors (ODbL), Geofabrik extract of Illinois, 1 November 2026, as on Plate III; to the nearest of the ${d29.accessible} accessible stations in the city, as on Plate XXIV.`, 'https://www.openstreetmap.org/copyright'],
+      ['People', '2020 Census, Redistricting Data (P.L. 94-171): each block in the square its center falls in.', 'https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html'],
+      ['Sides', 'Community areas (Chicago Data Portal · igwz-8jzy), grouped into sides as on Plate X (Wikipedia’s unofficial grouping).', day29Data.sources.ca],
+      ['Check', `Morning by morning, the Southwest Side’s ground was hotter than downtown’s on all ${day29Data.qa.swMinusCentralF.mornings} mornings where both were seen, by ${day29Data.qa.swMinusCentralF.min.toFixed(0)} to ${day29Data.qa.swMinusCentralF.max.toFixed(0)} °F.`],
+      ['Grid', GRID_NOTE],
+      ['Limits', `City of Chicago, ${cityBoundary.source} · ${cityBoundary.dataset_id} · pulled ${cityBoundary.pulled}`, cityBoundary.url],
+    ],
+    page: {
+      chart: { title: D29_CHART_TITLE, note: D29_CHART_NOTE },
+      inset: { title: D29_INSET },
+    },
+    csv: () =>
+      csv([
+        ['x_miles_east', 'y_miles_north', 'side_miles', 'ground_f'],
+        ...d29SquaresOf(day29Data).map((q) => [(q.i * day29Data.step).toFixed(4), (q.j * day29Data.step).toFixed(4), day29Data.step, q.f.toFixed(1)]),
       ]),
   },
 };
