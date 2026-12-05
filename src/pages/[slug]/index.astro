@@ -154,7 +154,7 @@ const saveName = `DAY${pad(d.day)}-${d.theme.toUpperCase().replace(/[^A-Z0-9]+/g
   //   [data-kind=card][data-card: JSON {name, num?: {text, fill, on}, aside?, mark?: {type, fill},
   //        big?: [value, text], bar?: {frac, segs: [[from, to, fill]], left, right, tick?: false},
   //        sev?: [level, of], chips?: [..],
-  //        sec?, counts?: [{type, fill, n, label}], foot?: [left, right], tree?: id of a map
+  //        sec?, counts?: [{type (Plate XIV's label types; hollow, dot, ringdot, square), fill, n, label}], stack? (counts one per row), foot?: [left, right], tree?: id of a map
   //        [data-tree][data-box] group (Plate XXV: the station's tree drawn large, with month marks)}]
   //        a compact card (Plate XIV): one number and a filled bar in the map's own shades, label
   //        marks with counts, severity pips, tags, a status footer
@@ -303,6 +303,11 @@ const saveName = `DAY${pad(d.day)}-${d.theme.toUpperCase().replace(/[^A-Z0-9]+/g
       : t === 'Obstacle' ? `<circle cx="5" cy="5" r="3.2" fill="${c}"/>`
       : t === 'NoCurbRamp' ? `<path d="M1.6,1.6L8.4,8.4M1.6,8.4L8.4,1.6" stroke="${c}" stroke-width="1.8"/>`
       : t === 'SurfaceProblem' ? `<path d="M5,1L9,5L5,9L1,5Z" fill="#fff" stroke="${c}" stroke-width="1.4"/>`
+      // Plate XXVIII's chart marks: hollow (no bike lanes), dot (today), ringdot (every lane protected); square, a map swatch
+      : t === 'hollow' ? `<circle cx="5" cy="5" r="3.4" fill="#fff" stroke="${c}" stroke-width="1.4"/>`
+      : t === 'dot' ? `<circle cx="5" cy="5" r="3.4" fill="${c}"/>`
+      : t === 'ringdot' ? `<circle cx="5" cy="5" r="4.1" fill="none" stroke="${c}" stroke-width="1.3"/><circle cx="5" cy="5" r="1.6" fill="${c}"/>`
+      : t === 'square' ? `<rect x="1" y="1" width="8" height="8" fill="${c}"/>`
       : `<rect x="1" y="3.6" width="8" height="2.8" fill="${c}"/>`;
     return `<svg viewBox="0 0 10 10" aria-hidden="true">${g}</svg>`;
   };
@@ -485,7 +490,7 @@ const saveName = `DAY${pad(d.day)}-${d.theme.toUpperCase().replace(/[^A-Z0-9]+/g
         type Card = { name: string; num?: { text: string; fill: string; on: string }; aside?: string; mark?: { type: string; fill: string }; big?: [string, string];
           bar?: { frac: number; segs: [number, number, string][]; left?: string; right?: string; tick?: boolean }; sev?: [number, number];
           meter?: { ramp: string[]; lo: number; hi: number; ticks: number[]; value?: number; band?: [number, number]; cap?: string };
-          chips?: string[]; sec?: string; tree?: string; counts?: { type: string; fill: string; n: string; label: string }[]; foot?: [string, string] };
+          chips?: string[]; sec?: string; tree?: string; counts?: { type: string; fill: string; n: string; label: string }[]; stack?: boolean; foot?: [string, string] };
         let cd: Card;
         try { cd = JSON.parse(g.dataset.card ?? ''); } catch { return; }
         const el = (tag: string, cls: string, txt?: string) => { const n = document.createElement(tag); n.className = cls; if (txt != null) n.textContent = txt; return n; };
@@ -559,11 +564,13 @@ const saveName = `DAY${pad(d.day)}-${d.theme.toUpperCase().replace(/[^A-Z0-9]+/g
         if (cd.chips?.length) { const c = el('div', 'tt-chips'); cd.chips.forEach((t) => c.append(el('span', '', t))); kids.push(c); }
         if (cd.sec) kids.push(el('div', 'tt-cap', cd.sec));
         if (cd.counts?.length) {
-          const c = el('div', 'tt-counts');
+          // across in up to four columns, or with stack (Plate XXVIII) one row each: mark, label, value
+          const c = el('div', cd.stack ? 'tt-counts tt-stack' : 'tt-counts');
           for (const k of cd.counts) {
             const d = el('div', '');
             d.innerHTML = labelGlyph(k.type, k.fill);
-            d.append(el('b', '', k.n), el('span', '', k.label));
+            if (cd.stack) d.append(el('span', '', k.label), el('b', '', k.n));
+            else d.append(el('b', '', k.n), el('span', '', k.label));
             c.append(d);
           }
           kids.push(c);
@@ -851,6 +858,10 @@ const saveName = `DAY${pad(d.day)}-${d.theme.toUpperCase().replace(/[^A-Z0-9]+/g
   .tip :global(.tt-counts svg) { width: 10px; height: 10px; }
   .tip :global(.tt-counts b) { font-weight: 500; }
   .tip :global(.tt-counts span) { font-size: 9px; color: var(--pencil); }
+  .tip :global(.tt-counts.tt-stack) { grid-template-columns: 1fr; gap: 3px; text-align: left; }
+  .tip :global(.tt-stack div) { flex-direction: row; gap: 7px; }
+  .tip :global(.tt-stack span) { flex: 1; font-size: 10.5px; color: var(--ink); }
+  .tip :global(.tt-stack b) { font-variant-numeric: tabular-nums; }
   .tip :global(.tt-sev) { display: flex; align-items: center; gap: 6px; }
   .tip :global(.tt-sev .tt-cap) { width: 50px; }
   .tip :global(.tt-pips) { display: inline-flex; gap: 2px; }
