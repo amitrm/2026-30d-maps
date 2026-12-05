@@ -62,12 +62,29 @@ export function renderDay28(data, { mode = 'gray', variant = 'plate' } = {}) {
   const blocks = (fills, FX, FY, sw) => Object.entries(fills).map(([side, cls]) =>
     `<g data-keys="${sideKey(side)}" pointer-events="none">` + Object.entries(cls).map(([c, rings]) =>
       `<path d="${flat(rings, FX, FY)}" fill="${ramp[+c]}" stroke="${ramp[+c]}" stroke-width="${sw}" stroke-linejoin="round" fill-rule="evenodd"/>`).join('') + '</g>').join('');
+  // the three versions as the chart draws them, and the residents in the map's darkest class
+  const versions = (r) => [
+    { type: 'hollow', fill: C.pencil, n: pc(r.none), label: 'No bike lanes' },
+    { type: 'dot', fill: C.ink, n: pc(r.now), label: 'Today' },
+    { type: 'ringdot', fill: C.ink, n: pc(r.protect), label: 'Every lane protected' },
+    { type: 'square', fill: ramp[0], n: pr(r.under25), label: 'Residents who reach less than ¼ today' },
+  ];
   const areaCard = (a) => ({
     name: a.name,
     aside: a.side,
-    big: [pc(a.now), 'of the neighbors a mile’s ride reaches, reached on calm streets (half of the residents, or more)'],
-    meter: { ramp, lo: 0, hi: 100, ticks: [0, 20, 40, 60, 80, 100], value: Math.floor(a.now * 100 + 1e-9), cap: `calm reach, %; ${pr(a.under25)} of residents under 25` },
-    foot: [`No bike lanes: ${pc(a.none)}`, `Every lane protected: ${pc(a.protect)}`],
+    big: [pc(a.now), 'of the neighbors a mile’s ride reaches, reached on calm streets today (half of the residents, or more)'],
+    meter: { ramp, lo: 0, hi: 100, ticks: [0, 20, 40, 60, 80, 100], value: Math.floor(a.now * 100 + 1e-9), cap: 'calm reach today, %' },
+    sec: 'Half of the residents reach this or more',
+    counts: versions(a),
+    stack: true,
+  });
+  const sideCard = (r) => ({
+    name: r.name,
+    aside: 'side of the city',
+    sec: 'Half of the residents reach this or more',
+    counts: versions(r),
+    stack: true,
+    foot: [`${r.pop.toLocaleString('en-US')} residents`, ''],
   });
   const targets = (FX, FY) => '<g>' + Object.entries(data.areaRings).map(([ca, rings]) => {
     const a = data.areas[ca];
@@ -223,8 +240,7 @@ export function renderDay28(data, { mode = 'gray', variant = 'plate' } = {}) {
       const cy = top + i * rh + rh / 2;
       const vals = [r.none, r.now, r.protect];
       if (hooks && !r.city) {
-        const tip = `${pc(r.now)} today|${pc(r.none)} with no bike lanes|${pc(r.protect)} with every lane protected|${pr(r.under25)} of residents under 25% today`;
-        out.push(`<g data-hl="${sideKey(r.name)}" data-tip="${esc(r.name)}" data-name="${esc(r.name)}" data-shape="none" data-detail="${esc(tip)}"><rect x="${mx}" y="${f1(cy - rh / 2)}" width="${cw}" height="${rh}" fill="transparent"/>`);
+        out.push(`<g data-hl="${sideKey(r.name)}" data-kind="card" data-tip="${esc(r.name)}" data-name="${esc(r.name)}" data-card="${attr(sideCard(r))}"><rect x="${mx}" y="${f1(cy - rh / 2)}" width="${cw}" height="${rh}" fill="transparent"/>`);
       }
       if (r.city) out.push(`<rect x="${mx}" y="${f1(cy - rh / 2)}" width="${cw}" height="${rh}" fill="${C.rule}" opacity="0.6"/>`);
       out.push(text(mx + 2, cy + cs * 0.35, r.name, { size: cs, fill: C.ink, weight: r.city ? 600 : 400 }));
