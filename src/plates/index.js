@@ -68,6 +68,8 @@ import { renderDay25, stationsOf as d25StationsOf, CHART_TITLE as D25_CHART_TITL
 import day26Data from '../../days/day26-water/output/plate.json';
 import day27Data from '../../days/day27-new-tool/output/plate.json';
 import { renderDay27, streetName as d27Street, CHART_TITLE as D27_CHART_TITLE, CHART_NOTE as D27_CHART_NOTE, INSET_TITLE as D27_INSET, INSET_NOTE as D27_INSET_NOTE, longDate as d27Date } from './day27.js';
+import day28Data from '../../days/day28-feeling/output/plate.json';
+import { renderDay28, pc as d28Pc, pr as d28Pr, CHART_TITLE as D28_CHART_TITLE, CHART_NOTE as D28_CHART_NOTE, INSET_TITLE as D28_INSET, longDate as d28Date } from './day28.js';
 import { renderDay26, stretchesOf as d26StretchesOf, stretchName as d26Name, CHART_TITLE as D26_CHART_TITLE, CHART_NOTE as D26_CHART_NOTE, INSET_TITLE as D26_INSET, longDate as d26Date } from './day26.js';
 import { renderDay07, CHART_NOTE as D7_CHART_NOTE, chartTitle as d7ChartTitle, insetTitle as d7InsetTitle, clock as d7Clock, dayLong as d7Day, hundreds as d7Hundreds, sortOutages as d7Sort } from './day07.js';
 
@@ -1053,6 +1055,46 @@ const d27Story = {
 };
 d27Story.sections = [['Background', d27Story.background], ['Findings', d27Story.findings, true], ['The possible', d27Story.possible], ['What the map cannot see', d27Story.limits]];
 
+// Every number below is computed from the plotted data (days/day28-feeling/output/plate.json).
+const d28 = day28Data.summary;
+const d28q = day28Data.qa;
+const d28Side = Object.fromEntries(day28Data.sides.map((r) => [r.name, r]));
+const d28Areas = Object.values(day28Data.areas).filter((a) => a.pop >= 5000).sort((a, b) => a.now - b.now);
+const d28Low = d28Areas.slice(0, 2);
+const d28Calmest = day28Data.sides.at(-1);
+const d28Gain = [...day28Data.sides].sort((a, b) => (b.protect - b.now) - (a.protect - a.now));
+const d28Flat = day28Data.sides.filter((r) => r.protect - r.now < 0.015);
+const d28The = (r) => (r.name === 'Central' ? 'downtown' : `the ${r.name}`);
+const d28Res = d28q.residents;
+const d28Story = {
+  background: [
+    'How a street feels depends on who is riding it. A 2012 report for the Mineta Transportation Institute sorts streets into four levels of traffic stress: level 1 suits children, level 2 most adults, and levels 3 and 4 only the confident. Here the calm streets are levels 1 and 2: side streets, paths, lanes protected from traffic, and quieter streets with a bike lane. A rider who keeps to them crosses a street of four lanes or more, or one posted at 35 mph, only where a signal or an all-way stop holds the traffic.',
+    'From every Chicago block, the map counts the neighbors a one-mile ride reaches on any street, then the neighbors it reaches on calm streets only. The second as a share of the first is calm reach. Dark blocks are boxed in by busy streets; light ones reach most of their mile without leaving calm streets.',
+    'Hover an area for its numbers. The chart’s key redraws the map with no bike lanes at all, and with every painted lane protected; a row of the chart finds its side of the city.',
+  ],
+  findings: [
+    day28Data.finding,
+    `On any street, a mile’s ride from home reaches about ${thousands(d28q.medianAll)} neighbors or more for half of Chicagoans. On calm streets only, about ${thousands(d28q.medianCalm)}.`,
+    `Downtown, where nearly every street is a busy one, is the least calm: half of its residents reach ${d28Pc(d28Side.Central.now)} or more, and ${d28Pr(d28Side.Central.under25)} reach less than a quarter. Of the community areas, the lowest are the ${list(d28Low.map((a) => `${a.name} (${d28Pc(a.now)})`))}. The inset shows Uptown, where busy streets close in a few blocks at a time.`,
+    `The calmest side of the city is ${d28The(d28Calmest)}: half of its residents reach ${d28Pc(d28Calmest.now)} or more. Across the city, ${d28Pr(d28.over80)} of Chicagoans reach 80% or more.`,
+  ],
+  possible: [
+    `Bike lanes already do part of the work. With none at all, half of Chicagoans would reach ${d28Pc(d28.none)} or more; today it is ${d28Pc(d28.now)}.`,
+    `Paint does not make a busy street calm. If every painted and buffered lane were protected from traffic, the figure would be ${d28Pc(d28.protect)}, and the residents who reach less than a quarter would fall from about ${thousands(d28.under25People)} to about ${thousands(d28.under25ProtectPeople)}.`,
+    `${d28The(d28Gain[0]).replace(/^./, (c) => c.toUpperCase())} would gain most (${d28Pc(d28Gain[0].now)} to ${d28Pc(d28Gain[0].protect)}), then ${d28The(d28Gain[1])} (${d28Pc(d28Gain[1].now)} to ${d28Pc(d28Gain[1].protect)}). ${d28Flat.length ? `${list(d28Flat.map((r) => `${d28The(r)} (${d28Pc(r.now)} to ${d28Pc(r.protect)})`)).replace(/^./, (c) => c.toUpperCase())}, with few painted lanes to protect, would barely change.` : ''}`,
+  ],
+  limits: [
+    'A rule, not a rider. Stress comes from a street’s class, its lanes and its bike lane. Traffic, speed, parked cars and potholes are not measured, and one-way streets are ridden both ways.',
+    `One rule moves the number most. A two-lane collector without a bike lane, such as Clarendon Avenue in Uptown, counts as busy here. Counted as calm, half of Chicagoans would reach ${d28Pc(d28q.collectors)} or more.`,
+    `Crossings are judged as a child would make them. At the report’s level for most adults, who will cross four lanes at 30 mph without a signal, half of Chicagoans would reach ${d28Pc(d28q.adult)} or more.`,
+    `Signals come from OpenStreetMap: ${fmt(d28q.signals)} signalized intersections in the city, against the ${fmt(d28q.cdotSignals)} CDOT maintains. A signal missing from the map cuts a calm street that is in fact joined.`,
+    'Neighbors, not places. A mile reaches residents, not shops, schools or stations, and a block counts once the street corner nearest to it is reached.',
+  ],
+};
+// the plate's paragraphs: the sides, then the possible
+const d28Plate = [d28Story.findings[2], d28Story.possible[1]];
+d28Story.sections = [['Background', d28Story.background], ['Findings', d28Story.findings, true], ['The possible', d28Story.possible], ['What the map cannot see', d28Story.limits]];
+
 export const plates = {
   1: {
     file: 'day01-the-doors',
@@ -1835,6 +1877,32 @@ export const plates = {
       csv([
         ['street', 'runs_keeping_a_tube_of_48', 'path_miles_x_y'],
         ...day27Data.streets.filter(([, f]) => f > 0).map(([p, f, nm]) => [nm, Math.round(f * 48), p.join(' ')]),
+      ]),
+  },
+  28: {
+    file: 'day28-calm-islands',
+    render: (o) => renderDay28({ ...day28Data, findings: d28Plate, boundary: cityBoundary.rings }, o), // the headline is the plate's finding note
+    subtitle: 'How much of a mile’s ride from home can a rider reach on calm streets? Chicago, block by block.',
+    finding: day28Data.finding,
+    story: d28Story,
+    ledger: [
+      ['Streets', `© OpenStreetMap contributors (ODbL), Geofabrik extract of Illinois, ${d28Date(day28Data.osm.date)}: streets, paths signed for bikes, signals and all-way stops, to 1.5 miles past the city limit. Left out: expressways, alleys and service roads, private ways, sidewalks.`, 'https://www.openstreetmap.org/copyright'],
+      ['Bike lanes', `Chicago Department of Transportation, Bike Routes (hvv9-38ut), pulled ${d28Date(day28Data.cdot.pulled)}: ${Object.entries(d28q.cdotMi).map(([k, v]) => `${k.toLowerCase()} ${v.toFixed(0)} mi`).join(', ')}. Matched to each OSM street segment within 18 meters and 20 degrees.`, 'https://data.cityofchicago.org/d/hvv9-38ut'],
+      ['Stress', 'After Mekuria, Furth and Nixon, Low-Stress Bicycling and Network Connectivity, MTI Report 11-19 (Mineta Transportation Institute, 2012), simplified to street class, lanes and bike facility. Calm (levels 1–2): paths, side streets, any street with a protected lane, a collector with a bike lane or greenway, a two-lane arterial with a bike lane. Busy (3–4): other collectors and arterials. An arterial with no lane count is taken as four lanes.', 'https://transweb.sjsu.edu/research/Low-Stress-Bicycling-and-Network-Connectivity'],
+      ['Crossings', `The report’s level 1 for crossings without a signal (its Table 7): a calm street joins across a busy one of up to three lanes and under 35 mph; across a wider or faster one only where a signal or all-way stop lies within 30 meters. No posted speed: 30 mph, Chicago’s default. ${fmt(d28q.signals)} signalized intersections in OpenStreetMap; CDOT maintains ${fmt(d28q.cdotSignals)}.`, day28Data.cdot.signalsUrl],
+      ['Reach', `From each of ${fmt(d28q.blocks)} populated blocks, the residents of every block whose nearest street corner lies within one mile along the streets: on any street, then on calm streets only. Calm reach is the second over the first; the medians are by residents.`],
+      ['People', `2020 Census, Redistricting Data (P.L. 94-171), ${fmt(d28q.residents)} residents; block shapes from the Chicago Data Portal (3aji-w8h2); sides of the city by community area (igwz-8jzy), as on earlier plates. ${d28q.blankBlocks} blocks larger than 0.02 square miles with fewer than 500 residents per square mile (parks, rail yards, industry; ${fmt(d28q.blankResidents)} residents, ${d28q.blankSqmi} square miles) are left blank on the map and counted in every number.`, 'https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html'],
+      ['Grid', GRID_NOTE],
+      ['Limits', `City of Chicago, ${cityBoundary.source} · ${cityBoundary.dataset_id} · pulled ${cityBoundary.pulled}`, cityBoundary.url],
+    ],
+    page: {
+      chart: { title: D28_CHART_TITLE, note: D28_CHART_NOTE },
+      inset: { title: D28_INSET },
+    },
+    csv: () =>
+      csv([
+        ['community_area', 'side', 'residents', 'calm_reach_today', 'calm_reach_no_bike_lanes', 'calm_reach_every_lane_protected', 'residents_under_25_percent'],
+        ...Object.values(day28Data.areas).map((a) => [a.name, a.side, a.pop, a.now, a.none, a.protect, a.under25]),
       ]),
   },
 };
