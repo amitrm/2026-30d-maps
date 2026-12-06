@@ -8,12 +8,13 @@ import { toMiles } from '../lib/grid.js';
 const base = import.meta.env.BASE_URL;
 const numerals = ['I', 'II', 'III', 'IV', 'V'];
 const chapterNames = ['The Grid', 'The Systems', 'The Gaps', 'The Body', 'The Possible'];
-// What each chapter sets out to do. Name only what is public: the challenge themes and published plates.
+// What each chapter covers, from its published plates.
 const intros = {
-  'The Grid': 'Chapter I starts where Chicago’s promise is written down: the address grid itself. Across six days and six challenge themes, it tests that promise at street level, asking how evenly the grid’s stations, routes and reach are shared, and who is left at the edge of it.',
-  'The Systems': 'Chapter II turns from the grid to the systems that run on it. Across six days and six challenge themes, it follows the elevators that work only while they run, the promise of an accessible ‘L’ by 2038, the service that thins at the city limit, the wait at nine at night and the noise on the platform. It ends with who decides how the last block to the stop gets fixed.',
-  'The Gaps': 'Chapter III looks for the gaps the grid leaves open. Across six days and six challenge themes, it follows the ride-hail trips that copy a train ride, the curb ramps and broken slabs still unmapped on most streets, the city seen from 130th Street instead of the Loop, what residents report blocking the sidewalk and the bus grid left running at 3 a.m. It ends with the buses the timetable promises that never come.',
-  'The Body': 'Chapter IV turns to the rider: what they breathe, how far they can get and what they need to know at the curb. Across six days and six challenge themes, it follows the traffic exhaust at the bus stop on weekday mornings, the jobs within 45 minutes by transit and the crosswalks where OpenStreetMap does not say whether the curb is lowered. It continues with projections, taste and the network.',
+  'The Grid': 'Chapter I starts where Chicago’s promise is written down: the grid, its stations and its bus routes. It counts the ‘L’ stations a rider who cannot take the stairs can use, the bus routes that carry the city and how much of Chicago is a short step-free walk from a station. Then it goes down to the street: where people walking and biking keep getting hurt, the crossings where you must see the signal to know when to walk, and the 1929 streetcar network that today’s buses still follow.',
+  'The Systems': 'Chapter II turns from the grid to the systems that run on it. It follows the elevators that work only while they run, CTA’s promise of an accessible ‘L’ by 2038, the service that thins past the city limit, the wait for a ride at nine at night and the noise where riders wait. It ends with who decides which sidewalks get fixed.',
+  'The Gaps': 'Chapter III looks for the gaps the grid leaves open. It follows the ride-hail trips that copy a train ride, the sidewalks still unmapped for wheelchair users, the city seen from 130th Street instead of the Loop, what residents report blocking the sidewalk and the bus grid left running at 3 a.m. It ends with the buses the timetable promises that never come.',
+  'The Body': 'Chapter IV turns to the rider and the distance the body has to cover. It follows the traffic exhaust at the bus stop on weekday mornings, the jobs within 45 minutes by bus and train, the crosswalks where OpenStreetMap does not say whether the curb is lowered, and the address grid itself read as a map projection. It ends with the walk home with groceries and every ‘L’ trip timed for a rider using a wheelchair.',
+  'The Possible': 'Chapter V asks what the city could be, and what stands in the way. It reads 25 years of ‘L’ ridership as tree rings, draws the rivers as wide as the walk across them, lets a slime-mold model grow the network that Chicagoans’ homes and jobs would ask for, and maps how far a calm bike ride reaches and how hot the ground is on the walk to the station. It ends where the atlas began: the sheet of paper every plate was drawn on.',
 };
 // A published plate's problem statement is its registry subtitle; unpublished days show only their date.
 const pad = (n) => String(n).padStart(2, '0');
@@ -80,11 +81,11 @@ const pos = (r) => `left:${r.left.toFixed(3)}%;top:${r.top.toFixed(3)}%;width:${
 <Base title="800 to the Mile — a Chicago access atlas in 30 plates" masthead={false}>
   <section class="hero">
     <div class="hero-text">
-      <p class="sans quiet">#30DayMapChallenge 2026 · Chicago · {liveCount} of 30 plates</p>
+      <p class="sans quiet">#30DayMapChallenge 2026 · Chicago · {liveCount === days.length ? `${liveCount} plates` : `${liveCount} of ${days.length} plates`}</p>
       <h1>800 to the Mile</h1>
       <p class="lede">
         Chicago’s address grid promises equal distance: 800 numbers to a mile, an arterial every half mile, a bus on nearly every arterial.
-        For thirty days in November, this atlas tests that promise with open data and asks one question: who actually gets to cover the mile?
+        In thirty maps, one for each theme of the 2026 #30DayMapChallenge, this atlas tests that promise with open data and asks one question: who actually gets to cover the mile?
       </p>
       <ol class="chlist">
         {chapterNames.map((name, ci) => (

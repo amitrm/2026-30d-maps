@@ -1,15 +1,22 @@
 {
   "name": "2026-30d-maps",
   "version": "1.0.0",
-  "description": "",
+  "description": "800 to the Mile: a Chicago access atlas in 30 plates for the #30DayMapChallenge 2026",
+  "homepage": "https://amitrm.github.io/2026-30d-maps/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amitrm/2026-30d-maps.git"
+  },
+  "author": "Amit Mondal",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "export": "node scripts/export-plates.mjs"
   },
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@fontsource/roboto": "^5.3.0",
     "@fontsource/source-serif-4": "^5.3.1",
@@ -19,7 +26,5 @@
   },
   "devDependencies": {
     "playwright": "^1.63.0"
-  },
-  "type": "module",
-  "private": true
+  }
 }
