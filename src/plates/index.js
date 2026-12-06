@@ -1960,7 +1960,7 @@ export const plates = {
     ],
     page: {
       chart: { title: D29_CHART_TITLE, note: D29_CHART_NOTE },
-      inset: { title: D29_INSET },
+      inset: { title: D29_INSET, frame: false },
     },
     csv: () =>
       csv([
