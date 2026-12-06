@@ -72,6 +72,8 @@ import day28Data from '../../days/day28-feeling/output/plate.json';
 import { renderDay28, pc as d28Pc, pr as d28Pr, CHART_TITLE as D28_CHART_TITLE, CHART_NOTE as D28_CHART_NOTE, INSET_TITLE as D28_INSET, longDate as d28Date } from './day28.js';
 import day29Data from '../../days/day29-raster/output/plate.json';
 import { renderDay29, squaresOf as d29SquaresOf, CHART_TITLE as D29_CHART_TITLE, CHART_NOTE as D29_CHART_NOTE, INSET_TITLE as D29_INSET } from './day29.js';
+import day30Data from '../../days/day30-pen-paper/output/plate.json';
+import { renderDay30, CHART_TITLE as D30_CHART_TITLE, CHART_NOTE as D30_CHART_NOTE, INSET_TITLE as D30_INSET, INSET_NOTE as D30_INSET_NOTE, longDate as d30Date } from './day30.js';
 import { renderDay26, stretchesOf as d26StretchesOf, stretchName as d26Name, CHART_TITLE as D26_CHART_TITLE, CHART_NOTE as D26_CHART_NOTE, INSET_TITLE as D26_INSET, longDate as d26Date } from './day26.js';
 import { renderDay07, CHART_NOTE as D7_CHART_NOTE, chartTitle as d7ChartTitle, insetTitle as d7InsetTitle, clock as d7Clock, dayLong as d7Day, hundreds as d7Hundreds, sortOutages as d7Sort } from './day07.js';
 
@@ -1132,6 +1134,30 @@ const d29Story = {
 };
 d29Story.sections = [['Background', d29Story.background], ['Findings', d29Story.findings, true], ['The possible', d29Story.possible], ['What the map cannot see', d29Story.limits]];
 
+// Every number below is computed from the plotted data (days/day30-pen-paper/output/plate.json).
+const d30 = day30Data.summary;
+const d30Last = day30Data.plates.at(-1);
+const d30Added = day30Data.parts.filter((q) => q.added).map((q) => q.name.toLowerCase());
+const d30Word = (key) => day30Data.parts.find((q) => q.key === key).word;
+const d30Story = {
+  background: [
+    `Before the first map there was a page. The format of this atlas was planned on paper in October 2026, before the month began: one sheet in the proportions of a portrait print, four by five, with a place for everything a map needs to explain itself.`,
+    `The challenge’s last theme asks for a map made with pen and paper. This plate makes that sheet the map: Chicago as a shape on its grid, State Street and Madison Street crossing it, the address numbers ticked along the edges.`,
+    `Hover a part of the sketch or of the stack for what it became, or a plate in the contact sheet for its title.`,
+  ],
+  findings: [
+    day30Data.finding,
+    `The sketch already had what every plate kept: the grid’s address labels along the top and down the right, the two lines of State and Madison, a column of charts beside the map and the data under it. Its “${d30Word('inset')}” became the inset, a closer look at part of the map. ${d30Added.length === 2 ? 'Two parts' : `${d30Added.length} parts`} came later: the ${list(d30Added)}.`,
+    `The first commit, on ${d30Date(d30.firstCommit)}, set up the site and the plate frame. Every plate since, from Plate I to Plate ${d30Last.plate}, is 1080 by 1350 and keeps the same header, map field, margin column and data ledger.`,
+    `Laid on top of each other, the ${d30.plates} plates blur where each draws its own data and stay sharp where they agree: the frame and its rules, the address labels of the grid, State Street and Madison Street, the outline of the city.`,
+  ],
+  limits: [
+    `The sketch shows the format as it was planned in October 2026. Some parts changed once the plates were built; the sketch is shown as it was drawn.`,
+    `The photo of the sketch is straightened and its light evened out; the ink is not retouched.`,
+  ],
+};
+d30Story.sections = [['Background', d30Story.background], ['Findings', d30Story.findings, true], ['What the sketch cannot show', d30Story.limits]];
+
 export const plates = {
   1: {
     file: 'day01-the-doors',
@@ -1966,6 +1992,27 @@ export const plates = {
       csv([
         ['x_miles_east', 'y_miles_north', 'side_miles', 'ground_f'],
         ...d29SquaresOf(day29Data).map((q) => [(q.i * day29Data.step).toFixed(4), (q.j * day29Data.step).toFixed(4), day29Data.step, q.f.toFixed(1)]),
+      ]),
+  },
+  30: {
+    file: 'day30-where-it-began',
+    render: (o) => renderDay30({ ...day30Data, findings: [d30Story.findings[1]] }, o), // the headline is the plate's finding note
+    subtitle: 'What did a plate of this atlas look like before the first line of code?',
+    finding: day30Data.finding,
+    story: d30Story,
+    ledger: [
+      ['Drawing', `Ink on paper: the plate format of this atlas as planned, drawn by hand in October 2026 and photographed (${day30Data.summary.sketch}); the photo straightened on the drawn frame and its light evened out, the ink not retouched.`],
+      ['Stack', `The mean of the ${d30.plates} published plate images, Plates I to ${d30Last.plate}, equal weight, in grayscale and in color.`],
+      ['Plates', `${d30.plates} plates, 1080 × 1350 each; sources for each plate in its own data ledger.`, 'https://amitrm.github.io/2026-30d-maps/'],
+    ],
+    page: {
+      chart: { title: D30_CHART_TITLE, note: D30_CHART_NOTE },
+      inset: { title: D30_INSET, note: D30_INSET_NOTE },
+    },
+    csv: () =>
+      csv([
+        ['day', 'plate', 'title', 'theme', 'chapter'],
+        ...day30Data.plates.map((p) => [p.day, p.plate, p.title, p.theme, p.chapter]),
       ]),
   },
 };
