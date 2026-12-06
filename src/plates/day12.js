@@ -17,7 +17,7 @@ export const CHART_NOTE = 'The ten wards at each end of the share of menu money,
 export const INSET_TITLE = 'Complaint and Wallet';
 // the map's seven classes of menu share (breaks in plate.json: 2, 5, 7, 10, 15, 20%), light to dark
 export const MAP_TONES = ['#E4E2DC', '#CFCDC6', '#B6B4AD', '#9A9891', '#7C7A74', '#5A5954', '#3A3936'];
-// color mode, chosen 2026-11-14 after a test of 16 palettes (.private/day12-palette-*.png):
+// color mode, chosen 2026-11-14 after a test of 16 palettes:
 // sand to teal, seven even OKLCH steps (lightness 0.945 to 0.34, hue 85 to 200, chroma at most 0.075),
 // light for less, dark for more, like the grayscale steps. The chart's sidewalk and crossing bars take
 // the ramp's teals, so one colour means sidewalk money across the plate.
@@ -209,7 +209,7 @@ export function renderDay12(data, { mode = 'gray', variant = 'plate', palette, c
 
   if (isPlate || isChart) {
     // page chart options: width, row, font, cats ('two' | 'three' | 'all'), dots, top (N wards each end)
-    // the page chart (chosen 2026-11-14, option B of .private/day12-middle-study): drawn 1:1 in the 259 px
+    // the page chart (chosen 2026-11-14 from a study of layouts): drawn 1:1 in the 259 px
     // column at 10 px, the 10 wards that spent most and the 10 that spent least (user), two spending groups with the
     // sidewalk share printed, the dots kept. The plate (export) uses the same design (user, 2026-11-14),
     // sized for its 300-wide margin column.
